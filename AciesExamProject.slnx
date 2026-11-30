@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="AciesExamProject/AciesExamProject.csproj" />
+  <Project Path="AciesExamProjects.Tests/AciesExamProjects.Tests.csproj" />
+</Solution>
