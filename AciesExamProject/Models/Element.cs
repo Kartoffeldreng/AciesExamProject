@@ -6,8 +6,8 @@ public class Element {
     public double Width { get; set; }
     public double Length { get; set; }
     public double Weight { get; set; }
-    public bool Rotatable { get; set; }
-    public bool SpecialElement { get; set; }
+    public bool Rotatable { get; set; } = true;
+    public bool SpecialElement { get; set; } = false;
     public string PalletType { get; set; }
     public int BatchNumber { get; set; }
     public bool IsGeometry { get; set; }
