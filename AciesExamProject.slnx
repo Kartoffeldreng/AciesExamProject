@@ -1,4 +1,7 @@
 <Solution>
+  <Folder Name="/Solution Items/">
+    <File Path="compose.yaml" />
+  </Folder>
   <Project Path="AciesExamProject/AciesExamProject.csproj" />
   <Project Path="AciesExamProjects.Tests/AciesExamProjects.Tests.csproj" />
 </Solution>
