@@ -2,15 +2,14 @@ namespace AciesExamProject.Models;
 
 public class Order {
     public int Id { get; set; }
-    public DateTime CreatedDate { get; set; }
-    public bool Completed { get; set; }
+    public DateTime CreatedDate { get; set; } = DateTime.Now;
+    public bool Completed { get; set; } = false;
     
     //Foreigns keys
     public string UserId { get; set; }
     public int? PackagePlanId { get; set; }
 
     //Reference navigation properties
-        //public User User { get; set; }
     public PackagePlan? PackagePlan { get; set; }
 
     //Collection navigation properties
