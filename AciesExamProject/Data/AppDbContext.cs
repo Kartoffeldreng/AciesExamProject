@@ -27,7 +27,7 @@ public class AppDbContext : IdentityDbContext
             .IsRequired()
             .OnDelete(DeleteBehavior.Restrict);
 
-        // PackagePlan 1..* Order
+        // PackagePlan 0..1 -> 1..* Order
         builder.Entity<Order>()
             .HasOne(o => o.PackagePlan)
             .WithMany(p => p.Orders)
@@ -38,30 +38,30 @@ public class AppDbContext : IdentityDbContext
         // PackagePlan 1:1 Settings
         builder.Entity<PackagePlan>()
             .HasOne(p => p.Settings)
-            .WithOne()
+            .WithOne(s => s.PackagePlan)
             .HasForeignKey<Settings>(s => s.PackagePlanId)
             .IsRequired(false)
             .OnDelete(DeleteBehavior.Cascade);
 
-        // PackagePlan 1..* Pallet
+        // PackagePlan 0..1 -> 0..* Pallet
         builder.Entity<Pallet>()
-            .HasOne<PackagePlan>()
-            .WithMany(p => p.Pallets)
+            .HasOne(p => p.PackagePlan)
+            .WithMany(pp => pp.Pallets)
             .HasForeignKey(p => p.PackagePlanId)
             .IsRequired(false)
             .OnDelete(DeleteBehavior.Cascade);
         
-        // Order 1..* Element
+        // Order 1 -> 1..* Element
         builder.Entity<Element>()
-            .HasOne<Order>()
+            .HasOne(e => e.Order)
             .WithMany(o => o.Elements)
             .HasForeignKey(e => e.OrderId)
             .IsRequired()
             .OnDelete(DeleteBehavior.Cascade);
         
-        // Pallet 1..* Element
+        // Pallet 0..1 -> 0..* Element
         builder.Entity<Element>()
-            .HasOne<Pallet>()
+            .HasOne(e => e.Pallet)
             .WithMany(p => p.Elements)
             .HasForeignKey(e => e.PalletId)
             .IsRequired(false)
