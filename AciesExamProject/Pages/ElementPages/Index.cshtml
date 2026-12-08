@@ -1,0 +1,108 @@
+@page
+@model AciesExamProject.Pages.ElementPages.IndexModel
+
+@{
+    ViewData["Title"] = "Index";
+}
+
+<h1>Index</h1>
+
+<p>
+    <a asp-page="Create">Create New</a>
+</p>
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.Element[0].Height)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Element[0].Width)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Element[0].Length)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Element[0].Weight)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Element[0].Rotatable)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Element[0].SpecialElement)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Element[0].PalletType)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Element[0].BatchNumber)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Element[0].IsGeometry)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Element[0].Brand)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Element[0].SlotNumber)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Element[0].PalletId)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Element[0].OrderId)
+            </th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model.Element) {
+        <tr>
+            <td>
+                @Html.DisplayFor(model => item.Height)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.Width)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.Length)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.Weight)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.Rotatable)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.SpecialElement)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.PalletType)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.BatchNumber)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.IsGeometry)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.Brand)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.SlotNumber)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.PalletId)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.OrderId)
+            </td>
+            <td>
+                <a asp-page="./Edit" asp-route-id="@item.Id">Edit</a> |
+                <a asp-page="./Details" asp-route-id="@item.Id">Details</a> |
+                <a asp-page="./Delete" asp-route-id="@item.Id">Delete</a>
+            </td>
+        </tr>
+}
+    </tbody>
+</table>
