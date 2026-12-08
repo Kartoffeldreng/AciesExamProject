@@ -1,0 +1,104 @@
+@page
+@model AciesExamProject.Pages.ElementPages.CreateModel
+
+@{
+    ViewData["Title"] = "Create";
+}
+
+<h1>Create</h1>
+
+<h4>Element</h4>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <form method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div class="form-group">
+                <label asp-for="Element.Height" class="control-label"></label>
+                <input asp-for="Element.Height" class="form-control" />
+                <span asp-validation-for="Element.Height" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Element.Width" class="control-label"></label>
+                <input asp-for="Element.Width" class="form-control" />
+                <span asp-validation-for="Element.Width" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Element.Length" class="control-label"></label>
+                <input asp-for="Element.Length" class="form-control" />
+                <span asp-validation-for="Element.Length" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Element.Weight" class="control-label"></label>
+                <input asp-for="Element.Weight" class="form-control" />
+                <span asp-validation-for="Element.Weight" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Element.Rotatable" class="control-label"></label>
+                <input asp-for="Element.Rotatable" class="form-check-input" />
+                <span asp-validation-for="Element.Rotatable" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Element.SpecialElement" class="control-label"></label>
+                <input asp-for="Element.SpecialElement" class="form-check-input" />
+                <span asp-validation-for="Element.SpecialElement" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Element.PalletType" class="control-label"></label>
+                <input asp-for="Element.PalletType" class="form-control" />
+                <span asp-validation-for="Element.PalletType" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Element.BatchNumber" class="control-label"></label>
+                <input asp-for="Element.BatchNumber" class="form-control" />
+                <span asp-validation-for="Element.BatchNumber" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Element.IsGeometry" class="control-label"></label>
+                <input asp-for="Element.IsGeometry" class="form-check-input" />
+                <span asp-validation-for="Element.IsGeometry" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Element.Brand" class="control-label"></label>
+                <input asp-for="Element.Brand" class="form-control" />
+                <span asp-validation-for="Element.Brand" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Element.SlotNumber" class="control-label"></label>
+                <input asp-for="Element.SlotNumber" class="form-control" />
+                <span asp-validation-for="Element.SlotNumber" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Element.PalletId" class="control-label"></label>
+                <input asp-for="Element.PalletId" class="form-control" />
+                <span asp-validation-for="Element.PalletId" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Element.OrderId" class="control-label"></label>
+                <input asp-for="Element.OrderId" class="form-control" />
+                <span asp-validation-for="Element.OrderId" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Element.Pallet" class="control-label"></label>
+                <input asp-for="Element.Pallet" class="form-control" />
+                <span asp-validation-for="Element.Pallet" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Element.Order" class="control-label"></label>
+                <input asp-for="Element.Order" class="form-control" />
+                <span asp-validation-for="Element.Order" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <input type="submit" value="Create" class="btn btn-primary" />
+            </div>
+        </form>
+    </div>
+</div>
+
+<div>
+    <a asp-page="./Index">Back to List</a>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
