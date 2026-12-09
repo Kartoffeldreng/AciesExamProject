@@ -21,4 +21,28 @@ public class Element {
     //Reference navigation properties
     public Pallet? Pallet { get; set; }
     public Order Order { get; set; }
+
+    public ElementViewModel convertToViewModel(bool includeId) {
+        ElementViewModel element = new() {
+            Height = this.Height,
+            Width = this.Width,
+            Length = this.Length,
+            Weight = this.Weight,
+            Rotatable = this.Rotatable,
+            SpecialElement = this.SpecialElement,
+            PalletType = this.PalletType,
+            BatchNumber = this.BatchNumber,
+            IsGeometry = this.IsGeometry,
+            Brand = this.Brand,
+            SlotNumber = this.SlotNumber,
+            //Foreign keys
+            PalletId = this.PalletId,
+            OrderId = this.OrderId,
+        };
+
+        if (includeId) {
+            element.Id = this.Id;
+        }
+        return element;
+    }
 }

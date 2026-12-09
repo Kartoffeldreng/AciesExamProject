@@ -24,4 +24,27 @@ public class Pallet {
 
     //Collection navigation properties
     public ICollection<Element> Elements { get; set; } = [];
+
+    public PalletViewModel convertToViewModel (bool includeId) {
+        PalletViewModel pallet = new() {
+            Height = this.Height,
+            Length = this.Length,
+            Width = this.Width,
+            Weight = this.Weight,
+            Type = this.Type,
+            MaxHeight = this.MaxHeight,
+            MaxWeight = this.MaxWeight,
+            ExcessLength = this.ExcessLength,
+            SpecialPallet = this.SpecialPallet,
+            SpaceBuffer = this.SpaceBuffer,
+            Active = this.Active,
+            PackagePlanId = this.PackagePlanId
+        };
+
+        if(includeId) {
+            pallet.Id = this.Id;
+        }
+
+        return pallet;
+    }
 }

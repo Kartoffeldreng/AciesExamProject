@@ -1,0 +1,89 @@
+@page
+@model AciesExamProject.Pages.PalletPages.CreateModel
+
+@{
+    ViewData["Title"] = "Create";
+}
+
+<h1>Create</h1>
+
+<h4>Pallet</h4>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <form method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div class="form-group">
+                <label asp-for="Pallet.Height" class="control-label"></label>
+                <input asp-for="Pallet.Height" class="form-control" />
+                <span asp-validation-for="Pallet.Height" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Pallet.Length" class="control-label"></label>
+                <input asp-for="Pallet.Length" class="form-control" />
+                <span asp-validation-for="Pallet.Length" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Pallet.Width" class="control-label"></label>
+                <input asp-for="Pallet.Width" class="form-control" />
+                <span asp-validation-for="Pallet.Width" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Pallet.Weight" class="control-label"></label>
+                <input asp-for="Pallet.Weight" class="form-control" />
+                <span asp-validation-for="Pallet.Weight" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Pallet.Type" class="control-label"></label>
+                <input asp-for="Pallet.Type" class="form-control" />
+                <span asp-validation-for="Pallet.Type" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Pallet.MaxHeight" class="control-label"></label>
+                <input asp-for="Pallet.MaxHeight" class="form-control" />
+                <span asp-validation-for="Pallet.MaxHeight" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Pallet.MaxWeight" class="control-label"></label>
+                <input asp-for="Pallet.MaxWeight" class="form-control" />
+                <span asp-validation-for="Pallet.MaxWeight" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Pallet.ExcessLength" class="control-label"></label>
+                <input asp-for="Pallet.ExcessLength" class="form-control" />
+                <span asp-validation-for="Pallet.ExcessLength" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Pallet.SpecialPallet" class="control-label"></label>
+                <input asp-for="Pallet.SpecialPallet" class="form-check-input" />
+                <span asp-validation-for="Pallet.SpecialPallet" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Pallet.SpaceBuffer" class="control-label"></label>
+                <input asp-for="Pallet.SpaceBuffer" class="form-control" />
+                <span asp-validation-for="Pallet.SpaceBuffer" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Pallet.Active" class="control-label"></label>
+                <input asp-for="Pallet.Active" class="form-check-input" />
+                <span asp-validation-for="Pallet.Active" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Pallet.PackagePlanId" class="control-label"></label>
+                <input asp-for="Pallet.PackagePlanId" class="form-control" />
+                <span asp-validation-for="Pallet.PackagePlanId" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <input type="submit" value="Create" class="btn btn-primary" />
+            </div>
+        </form>
+    </div>
+</div>
+
+<div>
+    <a asp-page="./Index">Back to List</a>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

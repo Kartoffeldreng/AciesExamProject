@@ -1,0 +1,90 @@
+@page
+@model AciesExamProject.Pages.SettingsPages.IndexModel
+
+@{
+    ViewData["Title"] = "Index";
+}
+
+<h1>Indstillinger</h1>
+
+<p>
+    <a asp-page="Create">Create New</a>
+</p>
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.Settings[0].MaxLayers)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Settings[0].MaxSpaces)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Settings[0].MaxRotatableWeight)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Settings[0].HeightWidthFactor)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Settings[0].HeightWidthFactorSingleElement)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Settings[0].MaxStackingHeight)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Settings[0].EndPlateAddition)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Settings[0].MaxElementStackingWeight)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Settings[0].AllowRotateGeometryOverMaxHeight)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Settings[0].PackagePlanId)
+            </th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model.Settings) {
+        <tr>
+            <td>
+                @Html.DisplayFor(model => item.MaxLayers)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.MaxSpaces)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.MaxRotatableWeight)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.HeightWidthFactor)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.HeightWidthFactorSingleElement)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.MaxStackingHeight)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.EndPlateAddition)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.MaxElementStackingWeight)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.AllowRotateGeometryOverMaxHeight)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.PackagePlanId)
+            </td>
+            <td>
+                <a asp-page="./Edit" asp-route-id="@item.Id">Edit</a> |
+                <a asp-page="./Details" asp-route-id="@item.Id">Details</a> |
+                <a asp-page="./Delete" asp-route-id="@item.Id">Delete</a>
+            </td>
+        </tr>
+}
+    </tbody>
+</table>

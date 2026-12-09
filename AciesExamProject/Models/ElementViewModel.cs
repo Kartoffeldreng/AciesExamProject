@@ -27,11 +27,11 @@ namespace AciesExamProject.Models {
 
         [Display(Name = "Roterbar")]
         [Required(ErrorMessage = "Må den roteres?")]
-        public bool? Rotatable { get; set; }
+        public bool Rotatable { get; set; }
 
         [Display(Name = "Specialelement")]
         [Required(ErrorMessage = "Er det et specialelement?")]
-        public bool? SpecialElement { get; set; }
+        public bool SpecialElement { get; set; }
 
         [Display(Name = "Palletype")]
         [Required(ErrorMessage = "Mangler palletype")]
@@ -45,7 +45,7 @@ namespace AciesExamProject.Models {
 
         [Display(Name = "Geometrisk")]
         [Required(ErrorMessage = "er elementet andet end rektanglet?")]
-        public bool? IsGeometry { get; set; }
+        public bool IsGeometry { get; set; }
 
         [Display(Name = "Brand")]
         [Required(ErrorMessage = "Mangler elementets brand")]
@@ -65,5 +65,31 @@ namespace AciesExamProject.Models {
         [Required(ErrorMessage = "Mangler ordreId")]
         [Range(1, int.MaxValue, ErrorMessage = "OrdreId skal være over 0")]
         public int OrderId { get; set; }
+
+        public Element convertToEntity (bool includeId) {
+            Element element = new() {
+                Height = this.Height,
+                Width = this.Width,
+                Length = this.Length,
+                Weight = this.Weight,
+                Rotatable = this.Rotatable,
+                SpecialElement = this.SpecialElement,
+                PalletType = this.PalletType,
+                BatchNumber = this.BatchNumber,
+                IsGeometry = this.IsGeometry,
+                Brand = this.Brand,
+                SlotNumber = this.SlotNumber,
+                //Foreign keys
+                PalletId = this.PalletId,
+                OrderId = this.OrderId,
+            };
+
+            if (includeId) {
+                element.Id = this.Id;
+            }
+            return element;
+        }
+
+        
     }
 }

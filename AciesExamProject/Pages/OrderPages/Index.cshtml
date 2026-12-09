@@ -1,0 +1,54 @@
+@page
+@model AciesExamProject.Pages.OrderPages.IndexModel
+
+@{
+    ViewData["Title"] = "Index";
+}
+
+<h1>Ordrer</h1>
+
+<p>
+    <a asp-page="Create">Opret ny ordre</a>
+</p>
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.Order[0].CreatedDate)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Order[0].Completed)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Order[0].UserId)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Order[0].PackagePlanId)
+            </th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model.Order) {
+        <tr>
+            <td>
+                @Html.DisplayFor(model => item.CreatedDate)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.Completed)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.UserId)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.PackagePlanId)
+            </td>
+            <td>
+                <a asp-page="./Edit" asp-route-id="@item.Id">Edit</a> |
+                <a asp-page="./Details" asp-route-id="@item.Id">Details</a> |
+                <a asp-page="./Delete" asp-route-id="@item.Id">Delete</a>
+            </td>
+        </tr>
+}
+    </tbody>
+</table>

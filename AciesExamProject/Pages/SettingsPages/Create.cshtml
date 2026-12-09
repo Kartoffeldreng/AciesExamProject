@@ -1,0 +1,79 @@
+@page
+@model AciesExamProject.Pages.SettingsPages.CreateModel
+
+@{
+    ViewData["Title"] = "Create";
+}
+
+<h1>Create</h1>
+
+<h4>Settings</h4>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <form method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div class="form-group">
+                <label asp-for="Settings.MaxLayers" class="control-label"></label>
+                <input asp-for="Settings.MaxLayers" class="form-control" />
+                <span asp-validation-for="Settings.MaxLayers" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Settings.MaxSpaces" class="control-label"></label>
+                <input asp-for="Settings.MaxSpaces" class="form-control" />
+                <span asp-validation-for="Settings.MaxSpaces" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Settings.MaxRotatableWeight" class="control-label"></label>
+                <input asp-for="Settings.MaxRotatableWeight" class="form-control" />
+                <span asp-validation-for="Settings.MaxRotatableWeight" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Settings.HeightWidthFactor" class="control-label"></label>
+                <input asp-for="Settings.HeightWidthFactor" class="form-control" />
+                <span asp-validation-for="Settings.HeightWidthFactor" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Settings.HeightWidthFactorSingleElement" class="control-label"></label>
+                <input asp-for="Settings.HeightWidthFactorSingleElement" class="form-control" />
+                <span asp-validation-for="Settings.HeightWidthFactorSingleElement" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Settings.MaxStackingHeight" class="control-label"></label>
+                <input asp-for="Settings.MaxStackingHeight" class="form-control" />
+                <span asp-validation-for="Settings.MaxStackingHeight" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Settings.EndPlateAddition" class="control-label"></label>
+                <input asp-for="Settings.EndPlateAddition" class="form-control" />
+                <span asp-validation-for="Settings.EndPlateAddition" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Settings.MaxElementStackingWeight" class="control-label"></label>
+                <input asp-for="Settings.MaxElementStackingWeight" class="form-control" />
+                <span asp-validation-for="Settings.MaxElementStackingWeight" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Settings.AllowRotateGeometryOverMaxHeight" class="control-label"></label>
+                <input asp-for="Settings.AllowRotateGeometryOverMaxHeight" class="form-check-input" />
+                <span asp-validation-for="Settings.AllowRotateGeometryOverMaxHeight" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Settings.PackagePlanId" class="control-label"></label>
+                <input asp-for="Settings.PackagePlanId" class="form-control" />
+                <span asp-validation-for="Settings.PackagePlanId" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <input type="submit" value="Create" class="btn btn-primary" />
+            </div>
+        </form>
+    </div>
+</div>
+
+<div>
+    <a asp-page="./Index">Back to List</a>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
