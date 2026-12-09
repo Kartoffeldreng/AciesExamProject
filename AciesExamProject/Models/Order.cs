@@ -4,7 +4,7 @@ public class Order {
     public int Id { get; set; }
     public DateTime CreatedDate { get; set; } = DateTime.Now;
     public bool Completed { get; set; } = false;
-    
+
     //Foreigns keys
     public string UserId { get; set; }
     public int? PackagePlanId { get; set; }
@@ -14,4 +14,19 @@ public class Order {
 
     //Collection navigation properties
     public ICollection<Element> Elements { get; set; } = [];
+
+    public OrderViewModel convertToViewModel(bool includeId) {
+        OrderViewModel order = new() {
+            CreatedDate = this.CreatedDate,
+            Completed = this.Completed,
+            UserId = this.UserId,
+            PackagePlanId = this.PackagePlanId
+        };
+
+        if (includeId) {
+            order.Id = this.Id;
+        }
+
+        return order;
+    }
 }

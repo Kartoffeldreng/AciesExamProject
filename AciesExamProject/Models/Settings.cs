@@ -17,4 +17,24 @@ public class Settings {
 
     //Reference navigation properties
     public PackagePlan? PackagePlan { get; set; } = null;
+
+    public SettingsViewModel convertToViewModel (bool includeId) {
+        SettingsViewModel settings = new() {
+            MaxLayers = this.MaxLayers,
+            MaxSpaces = this.MaxSpaces,
+            MaxRotatableWeight = this.MaxRotatableWeight,
+            HeightWidthFactor = this.HeightWidthFactor,
+            HeightWidthFactorSingleElement = this.HeightWidthFactorSingleElement,
+            MaxStackingHeight = this.MaxStackingHeight,
+            EndPlateAddition = this.EndPlateAddition,
+            MaxElementStackingWeight = this.MaxElementStackingWeight,
+            AllowRotateGeometryOverMaxHeight = this.AllowRotateGeometryOverMaxHeight
+        };
+
+        if(includeId) {
+            settings.Id = this.Id;
+        }
+
+        return settings;
+    }
 }

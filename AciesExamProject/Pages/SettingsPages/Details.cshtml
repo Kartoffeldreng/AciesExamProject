@@ -1,0 +1,79 @@
+@page
+@model AciesExamProject.Pages.SettingsPages.DetailsModel
+
+@{
+    ViewData["Title"] = "Details";
+}
+
+<h1>Details</h1>
+
+<div>
+    <h4>Settings</h4>
+    <hr />
+    <dl class="row">
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.Settings.MaxLayers)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.Settings.MaxLayers)
+        </dd>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.Settings.MaxSpaces)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.Settings.MaxSpaces)
+        </dd>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.Settings.MaxRotatableWeight)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.Settings.MaxRotatableWeight)
+        </dd>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.Settings.HeightWidthFactor)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.Settings.HeightWidthFactor)
+        </dd>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.Settings.HeightWidthFactorSingleElement)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.Settings.HeightWidthFactorSingleElement)
+        </dd>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.Settings.MaxStackingHeight)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.Settings.MaxStackingHeight)
+        </dd>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.Settings.EndPlateAddition)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.Settings.EndPlateAddition)
+        </dd>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.Settings.MaxElementStackingWeight)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.Settings.MaxElementStackingWeight)
+        </dd>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.Settings.AllowRotateGeometryOverMaxHeight)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.Settings.AllowRotateGeometryOverMaxHeight)
+        </dd>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.Settings.PackagePlanId)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.Settings.PackagePlanId)
+        </dd>
+    </dl>
+</div>
+<div>
+    <a asp-page="./Edit" asp-route-id="@Model.Settings.Id">Edit</a> |
+    <a asp-page="./Index">Back to List</a>
+</div>

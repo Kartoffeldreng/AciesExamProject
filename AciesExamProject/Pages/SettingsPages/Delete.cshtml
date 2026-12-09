@@ -1,0 +1,81 @@
+@page
+@model AciesExamProject.Pages.SettingsPages.DeleteModel
+
+@{
+    ViewData["Title"] = "Delete";
+}
+
+<h1>Delete</h1>
+
+<h3>Are you sure you want to delete this?</h3>
+<div>
+    <h4>AciesExamProject.Models.Settings</h4>
+    <hr />
+    <dl class="row">
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.Settings.MaxLayers)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.Settings.MaxLayers)
+        </dd>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.Settings.MaxSpaces)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.Settings.MaxSpaces)
+        </dd>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.Settings.MaxRotatableWeight)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.Settings.MaxRotatableWeight)
+        </dd>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.Settings.HeightWidthFactor)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.Settings.HeightWidthFactor)
+        </dd>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.Settings.HeightWidthFactorSingleElement)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.Settings.HeightWidthFactorSingleElement)
+        </dd>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.Settings.MaxStackingHeight)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.Settings.MaxStackingHeight)
+        </dd>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.Settings.EndPlateAddition)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.Settings.EndPlateAddition)
+        </dd>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.Settings.MaxElementStackingWeight)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.Settings.MaxElementStackingWeight)
+        </dd>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.Settings.AllowRotateGeometryOverMaxHeight)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.Settings.AllowRotateGeometryOverMaxHeight)
+        </dd>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.Settings.PackagePlanId)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.Settings.PackagePlanId)
+        </dd>
+    </dl>
+    <form method="post">
+        <input type="hidden" asp-for="Settings.Id" />
+        <input type="submit" value="Delete" class="btn btn-danger" /> |
+        <a asp-page="./Index">Back to List</a>
+    </form>
+</div>

@@ -16,7 +16,7 @@ public class EditModel : PageModel
     }
 
     [BindProperty]
-    public Element Element { get; set; } = default!;
+    public ElementViewModel Element { get; set; } = default!;
 
     public async Task<IActionResult> OnGetAsync(int? id)
     {
@@ -30,7 +30,7 @@ public class EditModel : PageModel
         {
             return NotFound();
         }
-        Element = element;
+        Element = element.convertToViewModel(true);
         return Page();
     }
 
