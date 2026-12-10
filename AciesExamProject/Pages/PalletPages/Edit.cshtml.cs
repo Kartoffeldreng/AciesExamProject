@@ -3,14 +3,15 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 using AciesExamProject.Models;
 using AciesExamProject.Data;
+using AciesExamProject.Services;
 
 namespace AciesExamProject.Pages.PalletPages;
 
 public class EditModel : PageModel
 {
-    private readonly AppDbContext _context;
+    private readonly PalletService _context;
 
-    public EditModel(AppDbContext context)
+    public EditModel(PalletService context)
     {
         _context = context;
     }
@@ -18,14 +19,10 @@ public class EditModel : PageModel
     [BindProperty]
     public PalletViewModel Pallet { get; set; } = default!;
 
-    public async Task<IActionResult> OnGetAsync(int? id)
+    public async Task<IActionResult> OnGetAsync(int id)
     {
-        if (id is null)
-        {
-            return NotFound();
-        }
 
-        var pallet = await _context.Pallets.FirstOrDefaultAsync(m => m.Id == id);
+        var pallet = await _context.GetById(id);
         if (pallet is null)
         {
             return NotFound();
@@ -34,38 +31,19 @@ public class EditModel : PageModel
         return Page();
     }
 
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see https://aka.ms/RazorPagesCRUD.
-    public async Task<IActionResult> OnPostAsync()
-    {
-        if (!ModelState.IsValid)
-        {
+    public async Task<IActionResult> OnPostAsync() {
+        if (!ModelState.IsValid) {
             return Page();
         }
 
-        _context.Attach(Pallet).State = EntityState.Modified;
+        Pallet pallet = Pallet.convertToEntity(true);
 
-        try
-        {
-            await _context.SaveChangesAsync();
-        }
-        catch (DbUpdateConcurrencyException)
-        {
-            if (!PalletExists(Pallet.Id))
-            {
-                return NotFound();
-            }
-            else
-            {
-                throw;
-            }
+        bool success = await _context.Update(pallet);
+
+        if (!success) {
+            return NotFound();
         }
 
         return RedirectToPage("./Index");
-    }
-
-    private bool PalletExists(int id)
-    {
-        return _context.Pallets.Any(e => e.Id == id);
     }
 }

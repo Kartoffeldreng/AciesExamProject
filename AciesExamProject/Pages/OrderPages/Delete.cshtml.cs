@@ -3,27 +3,24 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 using AciesExamProject.Models;
 using AciesExamProject.Data;
+using AciesExamProject.Services;
 
 namespace AciesExamProject.Pages.OrderPages;
 
 public class DeleteModel : PageModel
 {
-    private readonly AppDbContext _context;
+    private readonly OrderService _context;
 
-    public DeleteModel(AppDbContext context){
+    public DeleteModel(OrderService context){
         _context = context;
     }
 
     [BindProperty]
     public OrderViewModel Order { get; set; } = default!;
 
-    public async Task<IActionResult> OnGetAsync(int? id){
-        if (id is null){
-            return NotFound();
-        }
+    public async Task<IActionResult> OnGetAsync(int id){
 
-        var order = await _context.Orders
-            .FirstOrDefaultAsync(m => m.Id == id);
+        var order = await _context.GetById(id);
 
         if (order is null){
             return NotFound();
@@ -34,17 +31,12 @@ public class DeleteModel : PageModel
         return Page();
     }
 
-    public async Task<IActionResult> OnPostAsync(int? id){
-        if (id is null){
+    public async Task<IActionResult> OnPostAsync(int id){
+
+        if (_context.GetById == null)
             return NotFound();
-        }
 
-        var order = await _context.Orders.FindAsync(id);
-
-        if (order != null){
-            _context.Orders.Remove(order);
-            await _context.SaveChangesAsync();
-        }
+        await _context.Delete(id);
 
         return RedirectToPage("./Index");
     }

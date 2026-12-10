@@ -2,15 +2,15 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 using AciesExamProject.Models;
-using AciesExamProject.Data;
+using AciesExamProject.Services;
 
 namespace AciesExamProject.Pages.ElementPages;
 
 public class EditModel : PageModel
 {
-    private readonly AppDbContext _context;
+    private readonly ElementService _context;
 
-    public EditModel(AppDbContext context)
+    public EditModel(ElementService context)
     {
         _context = context;
     }
@@ -18,14 +18,10 @@ public class EditModel : PageModel
     [BindProperty]
     public ElementViewModel Element { get; set; } = default!;
 
-    public async Task<IActionResult> OnGetAsync(int? id)
+    public async Task<IActionResult> OnGetAsync(int id)
     {
-        if (id is null)
-        {
-            return NotFound();
-        }
+        var element = await _context.GetById(id);
 
-        var element = await _context.Elements.FirstOrDefaultAsync(m => m.Id == id);
         if (element is null)
         {
             return NotFound();
@@ -34,38 +30,19 @@ public class EditModel : PageModel
         return Page();
     }
 
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see https://aka.ms/RazorPagesCRUD.
-    public async Task<IActionResult> OnPostAsync()
-    {
-        if (!ModelState.IsValid)
-        {
+    public async Task<IActionResult> OnPostAsync() {
+        if(!ModelState.IsValid) {
             return Page();
         }
 
-        _context.Attach(Element).State = EntityState.Modified;
+        Element element = Element.convertToEntity(true);
 
-        try
-        {
-            await _context.SaveChangesAsync();
-        }
-        catch (DbUpdateConcurrencyException)
-        {
-            if (!ElementExists(Element.Id))
-            {
-                return NotFound();
-            }
-            else
-            {
-                throw;
-            }
+        bool success = await _context.Update(element);
+
+        if (!success) {
+            return NotFound();
         }
 
         return RedirectToPage("./Index");
-    }
-
-    private bool ElementExists(int id)
-    {
-        return _context.Elements.Any(e => e.Id == id);
     }
 }

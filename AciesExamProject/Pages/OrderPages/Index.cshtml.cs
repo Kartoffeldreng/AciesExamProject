@@ -3,14 +3,15 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 using AciesExamProject.Models;
 using AciesExamProject.Data;
+using AciesExamProject.Services;
 
 namespace AciesExamProject.Pages.OrderPages;
 
 public class IndexModel : PageModel
 {
-    private readonly AppDbContext _context;
+    private readonly OrderService _context;
 
-    public IndexModel(AppDbContext context)
+    public IndexModel(OrderService context)
     {
         _context = context;
     }
@@ -18,8 +19,10 @@ public class IndexModel : PageModel
     public IList<OrderViewModel> Order { get; set; } = default!;
 
     public async Task OnGetAsync() {
-        Order = await _context.Orders
-            .Select(o => o.convertToViewModel(true))
-            .ToListAsync();
+        var orders = await _context.GetAll();
+
+        Order = orders
+            .Select(e => e.convertToViewModel(true))
+            .ToList();
     }
 }

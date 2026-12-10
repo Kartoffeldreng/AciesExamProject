@@ -3,27 +3,24 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 using AciesExamProject.Models;
 using AciesExamProject.Data;
+using AciesExamProject.Services;
 
 namespace AciesExamProject.Pages.ElementPages;
 
 public class DetailsModel : PageModel
 {
-    private readonly AppDbContext _context;
-    public DetailsModel(AppDbContext context)
+    private readonly ElementService _context;
+    public DetailsModel(ElementService context)
     {
         _context = context;
     }
 
     public ElementViewModel Element { get; set; } = default!;
 
-    public async Task<IActionResult> OnGetAsync(int? id)
-    {
-        if (id is null)
-        {
-            return NotFound();
-        }
+    public async Task<IActionResult> OnGetAsync(int id){
 
-        var element = await _context.Elements.FirstOrDefaultAsync(m => m.Id == id);
+        var element = await _context.GetById(id);
+
         if (element is null)
         {
             return NotFound();

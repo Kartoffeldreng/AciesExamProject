@@ -3,14 +3,15 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 using AciesExamProject.Models;
 using AciesExamProject.Data;
+using AciesExamProject.Services;
 
 namespace AciesExamProject.Pages.PalletPages;
 
 public class CreateModel : PageModel
 {
-    private readonly AppDbContext _context;
+    private readonly PalletService _context;
 
-    public CreateModel(AppDbContext context)
+    public CreateModel(PalletService context)
     {
         _context = context;
     }
@@ -23,18 +24,14 @@ public class CreateModel : PageModel
     [BindProperty]
     public PalletViewModel Pallet { get; set; } = default!;
 
-    // To protect from overposting attacks, see https://aka.ms/RazorPagesCRUD.
-    public async Task<IActionResult> OnPostAsync()
-    {
-        if (!ModelState.IsValid)
-        {
+    public async Task<IActionResult> OnPostAsync() {
+        if (!ModelState.IsValid) {
             return Page();
         }
 
         Pallet newPallet = Pallet.convertToEntity(false);
 
-        _context.Pallets.Add(newPallet);
-        await _context.SaveChangesAsync();
+        await _context.Create(newPallet);
 
         return RedirectToPage("./Index");
     }

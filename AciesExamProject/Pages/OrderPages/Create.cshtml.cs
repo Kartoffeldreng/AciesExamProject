@@ -1,16 +1,15 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.EntityFrameworkCore;
 using AciesExamProject.Models;
-using AciesExamProject.Data;
+using AciesExamProject.Services;
 
 namespace AciesExamProject.Pages.OrderPages;
 
 public class CreateModel : PageModel
 {
-    private readonly AppDbContext _context;
+    private readonly OrderService _context;
 
-    public CreateModel(AppDbContext context)
+    public CreateModel(OrderService context)
     {
         _context = context;
     }
@@ -23,7 +22,6 @@ public class CreateModel : PageModel
     [BindProperty]
     public OrderViewModel Order { get; set; } = default!;
 
-    // To protect from overposting attacks, see https://aka.ms/RazorPagesCRUD.
     public async Task<IActionResult> OnPostAsync() {
         if (!ModelState.IsValid) {
             return Page();
@@ -34,8 +32,7 @@ public class CreateModel : PageModel
         // Midlertidig bruger til test
         newOrder.UserId = "9ccaf725-a19d-40e5-acd7-fb7bf8fe779d";
 
-        _context.Orders.Add(newOrder);
-        await _context.SaveChangesAsync();
+        await _context.Create(newOrder);
 
         return RedirectToPage("./Index");
     }
