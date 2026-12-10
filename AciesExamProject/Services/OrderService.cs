@@ -94,7 +94,9 @@
         
         public async Task<bool> Delete(int id)
         {
-            var existingOrder = await _context.Orders.FirstOrDefaultAsync(o => o.Id == id);
+            var existingOrder = await _context.Orders
+                .Include(o => o.Elements)
+                .FirstOrDefaultAsync(o => o.Id == id);
 
             if (existingOrder is null)
             {
@@ -113,6 +115,13 @@
                 return false;
             }
 
+            var hasAssignedElements = existingOrder.Elements.Any(e => e.PalletId.HasValue);
+            if (hasAssignedElements)
+            {
+                throw new InvalidOperationException(
+                    $"Ordren med Id {id} kan ikke slettes, fordi den indeholder elementer, der er tildelt en palle");
+            }
+            
             _context.Orders.Remove(existingOrder);
             await _context.SaveChangesAsync();
             return true;
@@ -134,9 +143,14 @@
             {
                 ArgumentNullException.ThrowIfNull(element);
 
-                if (element.Height < 0 || element.Weight < 0 || element.Length < 0 || element.Width < 0 || element.BatchNumber < 0)
+                if (element.Height <= 0 || element.Weight <= 0 || element.Length <= 0 || element.Width <= 0)
                 {
-                    throw new ArgumentException("Mål, vægt og batchnumber må ikke være negative", nameof(element));
+                    throw new ArgumentException("Længde, bredde, højde og vægt skal være større end 0", nameof(element));
+                }
+
+                if (element.BatchNumber < 0)
+                {
+                    throw new ArgumentException("BatchNumber må ikke være negativt", nameof(order));
                 }
             }
         }
