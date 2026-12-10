@@ -3,13 +3,14 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using AciesExamProject.Models;
 using AciesExamProject.Data;
+using AciesExamProject.Services;
 
 namespace AciesExamProject.Pages.ElementPages;
 
 public class CreateModel : PageModel {
-    private readonly AppDbContext _context;
+    private readonly ElementService _context;
 
-    public CreateModel(AppDbContext context) {
+    public CreateModel(ElementService context) {
         _context = context;
     }
 
@@ -27,8 +28,7 @@ public class CreateModel : PageModel {
 
         Element newElement = Element.convertToEntity(false);
 
-        _context.Elements.Add(newElement);
-        await _context.SaveChangesAsync();
+        await _context.Create(newElement);
 
         return RedirectToPage("./Index");
     }

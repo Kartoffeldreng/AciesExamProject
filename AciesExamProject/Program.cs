@@ -1,4 +1,5 @@
 using AciesExamProject.Data;
+using AciesExamProject.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -19,6 +20,8 @@ builder.Services.AddDefaultIdentity<IdentityUser>(options =>
     .AddEntityFrameworkStores<AppDbContext>();
 
 builder.Services.AddRazorPages();
+
+builder.Services.AddScoped<ElementService>();
 
 var app = builder.Build();
 
