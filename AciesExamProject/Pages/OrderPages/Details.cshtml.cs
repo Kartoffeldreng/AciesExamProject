@@ -3,27 +3,24 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 using AciesExamProject.Models;
 using AciesExamProject.Data;
+using AciesExamProject.Services;
 
 namespace AciesExamProject.Pages.OrderPages;
 
 public class DetailsModel : PageModel
 {
-    private readonly AppDbContext _context;
-    public DetailsModel(AppDbContext context)
+    private readonly OrderService _context;
+    public DetailsModel(OrderService context)
     {
         _context = context;
     }
 
     public OrderViewModel Order { get; set; } = default!;
 
-    public async Task<IActionResult> OnGetAsync(int? id)
-    {
-        if (id is null)
-        {
-            return NotFound();
-        }
+    public async Task<IActionResult> OnGetAsync(int id){
 
-        var order = await _context.Orders.FirstOrDefaultAsync(m => m.Id == id);
+        var order = await _context.GetById(id);
+
         if (order is null)
         {
             return NotFound();

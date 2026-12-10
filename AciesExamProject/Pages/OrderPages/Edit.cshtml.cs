@@ -3,14 +3,15 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 using AciesExamProject.Models;
 using AciesExamProject.Data;
+using AciesExamProject.Services;
 
 namespace AciesExamProject.Pages.OrderPages;
 
 public class EditModel : PageModel
 {
-    private readonly AppDbContext _context;
+    private readonly OrderService _context;
 
-    public EditModel(AppDbContext context)
+    public EditModel(OrderService context)
     {
         _context = context;
     }
@@ -18,54 +19,33 @@ public class EditModel : PageModel
     [BindProperty]
     public OrderViewModel Order { get; set; } = default!;
 
-    public async Task<IActionResult> OnGetAsync(int? id)
+    public async Task<IActionResult> OnGetAsync(int id)
     {
-        if (id is null)
-        {
-            return NotFound();
-        }
 
-        var order = await _context.Orders.FirstOrDefaultAsync(m => m.Id == id);
+        var order = await _context.GetById(id);
+
         if (order is null)
         {
             return NotFound();
         }
+
         Order = order.convertToViewModel(true);
         return Page();
     }
 
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see https://aka.ms/RazorPagesCRUD.
-    public async Task<IActionResult> OnPostAsync()
-    {
-        if (!ModelState.IsValid)
-        {
+    public async Task<IActionResult> OnPostAsync() {
+        if (!ModelState.IsValid) {
             return Page();
         }
 
-        _context.Attach(Order).State = EntityState.Modified;
+        Order order = Order.convertToEntity(true);
 
-        try
-        {
-            await _context.SaveChangesAsync();
-        }
-        catch (DbUpdateConcurrencyException)
-        {
-            if (!OrderExists(Order.Id))
-            {
-                return NotFound();
-            }
-            else
-            {
-                throw;
-            }
+        bool success = await _context.Update(order);
+
+        if (!success) {
+            return NotFound();
         }
 
         return RedirectToPage("./Index");
-    }
-
-    private bool OrderExists(int id)
-    {
-        return _context.Orders.Any(e => e.Id == id);
     }
 }

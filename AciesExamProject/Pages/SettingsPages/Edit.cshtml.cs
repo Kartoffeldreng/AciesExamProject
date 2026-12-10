@@ -3,14 +3,15 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 using AciesExamProject.Models;
 using AciesExamProject.Data;
+using AciesExamProject.Services;
 
 namespace AciesExamProject.Pages.SettingsPages;
 
 public class EditModel : PageModel
 {
-    private readonly AppDbContext _context;
+    private readonly SettingsService _context;
 
-    public EditModel(AppDbContext context)
+    public EditModel(SettingsService context)
     {
         _context = context;
     }
@@ -18,14 +19,11 @@ public class EditModel : PageModel
     [BindProperty]
     public SettingsViewModel Settings { get; set; } = default!;
 
-    public async Task<IActionResult> OnGetAsync(int? id)
+    public async Task<IActionResult> OnGetAsync(int id)
     {
-        if (id is null)
-        {
-            return NotFound();
-        }
 
-        var settings = await _context.Settings.FirstOrDefaultAsync(m => m.Id == id);
+        var settings = await _context.GetById(id);
+
         if (settings is null)
         {
             return NotFound();
@@ -34,38 +32,19 @@ public class EditModel : PageModel
         return Page();
     }
 
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see https://aka.ms/RazorPagesCRUD.
-    public async Task<IActionResult> OnPostAsync()
-    {
-        if (!ModelState.IsValid)
-        {
+    public async Task<IActionResult> OnPostAsync() {
+        if (!ModelState.IsValid) {
             return Page();
         }
 
-        _context.Attach(Settings).State = EntityState.Modified;
+        Settings settings = Settings.convertToEntity(true);
 
-        try
-        {
-            await _context.SaveChangesAsync();
-        }
-        catch (DbUpdateConcurrencyException)
-        {
-            if (!SettingsExists(Settings.Id))
-            {
-                return NotFound();
-            }
-            else
-            {
-                throw;
-            }
+        bool success = await _context.Update(settings);
+
+        if (!success) {
+            return NotFound();
         }
 
         return RedirectToPage("./Index");
-    }
-
-    private bool SettingsExists(int id)
-    {
-        return _context.Settings.Any(e => e.Id == id);
     }
 }
