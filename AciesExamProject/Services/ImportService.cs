@@ -114,7 +114,12 @@ public class ImportService
                     Width = r.Width,
                     Length = r.Length,
                     Weight = r.Weight,
-                    BatchNumber = r.BatchNumber
+                    BatchNumber = r.BatchNumber,
+                    Rotatable = r.Rotatable,
+                    SpecialElement = r.SpecialElement,
+                    PalletType = r.PalletType,
+                    IsGeometry = r.IsGeometry,
+                    Brand = r.Brand
                 }).ToList()
             };
 
