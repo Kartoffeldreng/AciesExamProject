@@ -45,7 +45,15 @@
             </div>
             <div class="form-group">
                 <label asp-for="Element.PalletType" class="control-label"></label>
-                <input asp-for="Element.PalletType" class="form-control" />
+
+                <select asp-for="Element.PalletType" class="form-control">
+                    <option value="">-- Vælg pallettype --</option>
+                    <option value="EUR">Euro-palle</option>
+                    <option value="FIN">Alu-palle</option>
+                    <option value="ENG">Glas-palle</option>
+                    <option value="Custom">Specialpalle</option>
+                </select>
+
                 <span asp-validation-for="Element.PalletType" class="text-danger"></span>
             </div>
             <div class="form-group">
