@@ -17,14 +17,11 @@ public class IndexModel : PageModel {
     public IList<PackagePlanViewModel> PackagePlan { get; set; } = default!;
 
     public async Task OnGetAsync() {
-        PackagePlan = await _packagePlanService.PackagePlans
-            .Select(p => p.ConvertToViewModel(true))
-            .ToListAsync();
         
       var packagePlans = await _packagePlanService.GetAllPlans();
 
         PackagePlan = packagePlans
-            .Select(e => e.convertToViewModel(true))
+            .Select(e => e.ConvertToViewModel(true))
             .ToList();
     }
 }

@@ -22,7 +22,7 @@ public class DeleteModel : PageModel
     public async Task<IActionResult> OnGetAsync(int id)
     {
 
-        var packageplan = await _packagePlanService.GetPlanById(id.Value);
+        var packageplan = await _packagePlanService.GetPlanById(id);
         if (packageplan is null)
         {
             return NotFound();
@@ -37,11 +37,11 @@ public class DeleteModel : PageModel
 
     public async Task<IActionResult> OnPostAsync(int id) {
 
-        var packagePlan = await _packagePlanService.GetPlanById(id.Value);
+        var packagePlan = await _packagePlanService.GetPlanById(id);
         
         if (packagePlan != null)
         {
-            await _packagePlanService.DeletePlan(id.Value);
+            await _packagePlanService.DeletePlan(id);
         }
 
         return RedirectToPage("./Index");
