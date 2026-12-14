@@ -3,14 +3,15 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 using AciesExamProject.Models;
 using AciesExamProject.Data;
+using AciesExamProject.Services.Interfaces;
 using AciesExamProject.Services;
 
 namespace AciesExamProject.Pages.PalletPages;
 
 public class DetailsModel : PageModel
 {
-    private readonly PalletService _context;
-    public DetailsModel(PalletService context)
+    private readonly IPalletService _context;
+    public DetailsModel(IPalletService context)
     {
         _context = context;
     }

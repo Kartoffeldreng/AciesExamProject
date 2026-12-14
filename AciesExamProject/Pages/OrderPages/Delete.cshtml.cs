@@ -4,14 +4,15 @@ using Microsoft.EntityFrameworkCore;
 using AciesExamProject.Models;
 using AciesExamProject.Data;
 using AciesExamProject.Services;
+using AciesExamProject.Services.Interfaces;
 
 namespace AciesExamProject.Pages.OrderPages;
 
 public class DeleteModel : PageModel
 {
-    private readonly OrderService _context;
+    private readonly IOrderService _context;
 
-    public DeleteModel(OrderService context){
+    public DeleteModel(IOrderService context){
         _context = context;
     }
 

@@ -4,14 +4,15 @@ using Microsoft.EntityFrameworkCore;
 using AciesExamProject.Models;
 using AciesExamProject.Data;
 using AciesExamProject.Services;
+using AciesExamProject.Services.Interfaces;
 
 namespace AciesExamProject.Pages.OrderPages;
 
 public class IndexModel : PageModel
 {
-    private readonly OrderService _context;
+    private readonly IOrderService _context;
 
-    public IndexModel(OrderService context)
+    public IndexModel(IOrderService context)
     {
         _context = context;
     }

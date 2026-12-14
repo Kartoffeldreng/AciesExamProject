@@ -4,13 +4,14 @@ using Microsoft.EntityFrameworkCore;
 using AciesExamProject.Models;
 using AciesExamProject.Data;
 using AciesExamProject.Services;
+using AciesExamProject.Services.Interfaces;
 
 namespace AciesExamProject.Pages.PackagePlanPages;
 
 public class IndexModel : PageModel {
-    private readonly PackagePlanService _packagePlanService;
+    private readonly IPackagePlanService _packagePlanService;
 
-    public IndexModel(PackagePlanService packagePlanService) {
+    public IndexModel(IPackagePlanService packagePlanService) {
         _packagePlanService = packagePlanService;
     }
 

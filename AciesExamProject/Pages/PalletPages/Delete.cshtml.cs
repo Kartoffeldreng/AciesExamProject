@@ -3,15 +3,16 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 using AciesExamProject.Models;
 using AciesExamProject.Data;
+using AciesExamProject.Services.Interfaces;
 using AciesExamProject.Services;
 
 namespace AciesExamProject.Pages.PalletPages;
 
 public class DeleteModel : PageModel
 {
-    private readonly PalletService _context;
+    private readonly IPalletService _context;
 
-    public DeleteModel(PalletService context)
+    public DeleteModel(IPalletService context)
     {
         _context = context;
     }

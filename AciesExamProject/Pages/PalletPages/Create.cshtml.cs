@@ -4,14 +4,15 @@ using Microsoft.EntityFrameworkCore;
 using AciesExamProject.Models;
 using AciesExamProject.Data;
 using AciesExamProject.Services;
+using AciesExamProject.Services.Interfaces;
 
 namespace AciesExamProject.Pages.PalletPages;
 
 public class CreateModel : PageModel
 {
-    private readonly PalletService _context;
+    private readonly IPalletService _context;
 
-    public CreateModel(PalletService context)
+    public CreateModel(IPalletService context)
     {
         _context = context;
     }

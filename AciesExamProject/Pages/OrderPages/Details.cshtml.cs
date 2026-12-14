@@ -4,13 +4,14 @@ using Microsoft.EntityFrameworkCore;
 using AciesExamProject.Models;
 using AciesExamProject.Data;
 using AciesExamProject.Services;
+using AciesExamProject.Services.Interfaces;
 
 namespace AciesExamProject.Pages.OrderPages;
 
 public class DetailsModel : PageModel
 {
-    private readonly OrderService _context;
-    public DetailsModel(OrderService context)
+    private readonly IOrderService _context;
+    public DetailsModel(IOrderService context)
     {
         _context = context;
     }

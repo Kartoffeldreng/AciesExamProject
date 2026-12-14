@@ -2,13 +2,14 @@ using AciesExamProject.Models;
 using AciesExamProject.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using AciesExamProject.Services.Interfaces;
 
 namespace AciesExamProject.Pages {
     public class LoginModel : PageModel {
 
-        private readonly LoginService _loginService;
+        private readonly ILoginService _loginService;
 
-        public LoginModel(LoginService loginService) {
+        public LoginModel(ILoginService loginService) {
             _loginService = loginService;
         }
 

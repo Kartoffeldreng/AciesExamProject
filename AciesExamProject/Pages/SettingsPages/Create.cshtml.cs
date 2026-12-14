@@ -3,15 +3,16 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 using AciesExamProject.Models;
 using AciesExamProject.Data;
+using AciesExamProject.Services.Interfaces;
 using AciesExamProject.Services;
 
 namespace AciesExamProject.Pages.SettingsPages;
 
 public class CreateModel : PageModel
 {
-    private readonly SettingsService _context;
+    private readonly ISettingsService _context;
 
-    public CreateModel(SettingsService context)
+    public CreateModel(ISettingsService context)
     {
         _context = context;
     }

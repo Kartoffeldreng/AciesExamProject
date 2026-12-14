@@ -8,16 +8,16 @@ namespace AciesExamProject.Services;
 
 public class PackagePlanService : IPackagePlanService {
     private readonly AppDbContext _context;
-    private readonly OrderService _orderService;
-    private readonly PalletService _palletService;
-    private readonly SettingsService _settingsService;
+    private readonly IOrderService _orderService;
+    private readonly IPalletService _palletService;
+    private readonly ISettingsService _settingsService;
     private readonly IOptimizationAlgorithmService _optimizationAlgorithm;
 
     public PackagePlanService(
         AppDbContext context,
-        OrderService orderService,
-        PalletService palletService,
-        SettingsService settingsService,
+        IOrderService orderService,
+        IPalletService palletService,
+        ISettingsService settingsService,
         IOptimizationAlgorithmService optimizationAlgorithm) {
         _context = context;
         _orderService = orderService;

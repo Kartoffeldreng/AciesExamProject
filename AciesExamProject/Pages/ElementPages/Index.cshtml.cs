@@ -3,10 +3,12 @@ using AciesExamProject.Models;
 using AciesExamProject.Services;
 namespace AciesExamProject.Pages.ElementPages;
 
-public class IndexModel : PageModel {
-    private readonly ElementService _context;
+using AciesExamProject.Services.Interfaces;
 
-    public IndexModel(ElementService context) {
+public class IndexModel : PageModel {
+    private readonly IElementService _context;
+
+    public IndexModel(IElementService context) {
         _context = context;
     }
 

@@ -4,13 +4,14 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using AciesExamProject.Models;
 using AciesExamProject.Data;
 using AciesExamProject.Services;
+using AciesExamProject.Services.Interfaces;
 
 namespace AciesExamProject.Pages.ElementPages;
 
 public class CreateModel : PageModel {
-    private readonly ElementService _context;
+    private readonly IElementService _context;
 
-    public CreateModel(ElementService context) {
+    public CreateModel(IElementService context) {
         _context = context;
     }
 

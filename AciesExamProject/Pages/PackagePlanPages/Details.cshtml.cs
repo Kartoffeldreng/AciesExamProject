@@ -4,15 +4,16 @@ using Microsoft.EntityFrameworkCore;
 using AciesExamProject.Models;
 using AciesExamProject.Data;
 using AciesExamProject.DTOs;
+using AciesExamProject.Services.Interfaces;
 using AciesExamProject.Services;
 
 namespace AciesExamProject.Pages.PackagePlanPages;
 
 public class DetailsModel : PageModel
 {   
-    private readonly PackagePlanService _packagePlanService;
+    private readonly IPackagePlanService _packagePlanService;
     
-    public DetailsModel(PackagePlanService packagePlanService)
+    public DetailsModel(IPackagePlanService packagePlanService)
     {
         _packagePlanService = packagePlanService;
     }

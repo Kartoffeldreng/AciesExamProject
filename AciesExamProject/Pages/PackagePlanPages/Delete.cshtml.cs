@@ -4,14 +4,15 @@ using Microsoft.EntityFrameworkCore;
 using AciesExamProject.Models;
 using AciesExamProject.Data;
 using AciesExamProject.Services;
+using AciesExamProject.Services.Interfaces;
 
 namespace AciesExamProject.Pages.PackagePlanPages;
 
 public class DeleteModel : PageModel
 {
-    private readonly PackagePlanService _packagePlanService;
+    private readonly IPackagePlanService _packagePlanService;
 
-    public DeleteModel(PackagePlanService packagePlanService)
+    public DeleteModel(IPackagePlanService packagePlanService)
     {
         _packagePlanService = packagePlanService;
     }

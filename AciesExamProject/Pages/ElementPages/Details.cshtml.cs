@@ -4,13 +4,14 @@ using Microsoft.EntityFrameworkCore;
 using AciesExamProject.Models;
 using AciesExamProject.Data;
 using AciesExamProject.Services;
+using AciesExamProject.Services.Interfaces;
 
 namespace AciesExamProject.Pages.ElementPages;
 
 public class DetailsModel : PageModel
 {
-    private readonly ElementService _context;
-    public DetailsModel(ElementService context)
+    private readonly IElementService _context;
+    public DetailsModel(IElementService context)
     {
         _context = context;
     }

@@ -8,8 +8,8 @@ namespace AciesExamProject.Services;
 
 public class ImportService : IImportService
 {
-    private readonly OrderService _orderService;
-    public ImportService(OrderService orderService) {
+    private readonly IOrderService _orderService;
+    public ImportService(IOrderService orderService) {
         _orderService = orderService;
     }
 

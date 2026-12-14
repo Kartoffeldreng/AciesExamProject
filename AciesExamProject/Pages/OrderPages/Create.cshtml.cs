@@ -2,14 +2,15 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using AciesExamProject.Models;
 using AciesExamProject.Services;
+using AciesExamProject.Services.Interfaces;
 
 namespace AciesExamProject.Pages.OrderPages;
 
 public class CreateModel : PageModel
 {
-    private readonly OrderService _context;
+    private readonly IOrderService _context;
 
-    public CreateModel(OrderService context)
+    public CreateModel(IOrderService context)
     {
         _context = context;
     }

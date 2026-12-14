@@ -3,15 +3,16 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 using AciesExamProject.Models;
 using AciesExamProject.Data;
+using AciesExamProject.Services.Interfaces;
 using AciesExamProject.Services;
 
 namespace AciesExamProject.Pages.PackagePlanPages;
 
 public class EditModel : PageModel
 {
-    private readonly PackagePlanService _context;
+    private readonly IPackagePlanService _context;
 
-    public EditModel(PackagePlanService context)
+    public EditModel(IPackagePlanService context)
     {
         _context = context;
     }
