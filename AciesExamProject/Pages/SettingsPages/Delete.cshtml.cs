@@ -3,14 +3,15 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 using AciesExamProject.Models;
 using AciesExamProject.Data;
+using AciesExamProject.Services;
 
 namespace AciesExamProject.Pages.SettingsPages;
 
 public class DeleteModel : PageModel
 {
-    private readonly AppDbContext _context;
+    private readonly SettingsService _context;
 
-    public DeleteModel(AppDbContext context)
+    public DeleteModel(SettingsService context)
     {
         _context = context;
     }
@@ -18,14 +19,10 @@ public class DeleteModel : PageModel
     [BindProperty]
     public SettingsViewModel Settings { get; set; } = default!;
 
-    public async Task<IActionResult> OnGetAsync(int? id)
+    public async Task<IActionResult> OnGetAsync(int id)
     {
-        if (id is null)
-        {
-            return NotFound();
-        }
 
-        var settings = await _context.Settings.FirstOrDefaultAsync(m => m.Id == id);
+        var settings = await _context.GetById(id);
         if (settings is null)
         {
             return NotFound();
@@ -38,19 +35,12 @@ public class DeleteModel : PageModel
         return Page();
     }
 
-    public async Task<IActionResult> OnPostAsync(int? id)
-    {
-        if (id is null)
-        {
-            return NotFound();
-        }
+    public async Task<IActionResult> OnPostAsync(int id) {
 
-        var settings = await _context.Settings.FindAsync(id);
-        if (settings != null)
-        {
-            _context.Settings.Remove(settings);
-            await _context.SaveChangesAsync();
-        }
+        if (_context.GetById == null)
+            return NotFound();
+
+        await _context.Delete(id);
 
         return RedirectToPage("./Index");
     }

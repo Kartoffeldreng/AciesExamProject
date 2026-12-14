@@ -3,26 +3,23 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 using AciesExamProject.Models;
 using AciesExamProject.Data;
+using AciesExamProject.Services;
 
 namespace AciesExamProject.Pages.ElementPages;
 
 public class DeleteModel : PageModel {
-    private readonly AppDbContext _context;
+    private readonly ElementService _context;
 
-    public DeleteModel(AppDbContext context) {
+    public DeleteModel(ElementService context) {
         _context = context;
     }
 
     [BindProperty]
     public ElementViewModel Element { get; set; } = default!;
 
-    public async Task<IActionResult> OnGetAsync(int? id) {
-        if (id is null) {
-            return NotFound();
-        }
+    public async Task<IActionResult> OnGetAsync(int id) {
 
-        var element = await _context.Elements
-            .FirstOrDefaultAsync(m => m.Id == id);
+        var element = await _context.GetById(id);
 
         if (element is null) {
             return NotFound();
@@ -33,17 +30,12 @@ public class DeleteModel : PageModel {
         return Page();
     }
 
-    public async Task<IActionResult> OnPostAsync(int? id) {
-        if (id is null) {
+    public async Task<IActionResult> OnPostAsync(int id) {
+
+        if (_context.GetById == null)
             return NotFound();
-        }
 
-        var element = await _context.Elements.FindAsync(id);
-
-        if (element != null) {
-            _context.Elements.Remove(element);
-            await _context.SaveChangesAsync();
-        }
+        await _context.Delete(id);
 
         return RedirectToPage("./Index");
     }

@@ -2,12 +2,12 @@
 @model AciesExamProject.Pages.OrderPages.DeleteModel
 
 @{
-    ViewData["Title"] = "Delete";
+    ViewData["Title"] = "Slet";
 }
 
-<h1>Delete</h1>
+<h1>Slet Ordre</h1>
 
-<h3>Are you sure you want to delete this?</h3>
+<h3>Er du sikker på du vil slette denne ordre?</h3>
 <div>
     <h4>AciesExamProject.Models.Order</h4>
     <hr />
@@ -39,7 +39,7 @@
     </dl>
     <form method="post">
         <input type="hidden" asp-for="Order.Id" />
-        <input type="submit" value="Delete" class="btn btn-danger" /> |
-        <a asp-page="./Index">Back to List</a>
+        <input type="submit" value="Slet" class="btn btn-danger" /> |
+        <a asp-page="./Index">Tilbage til liste</a>
     </form>
 </div>

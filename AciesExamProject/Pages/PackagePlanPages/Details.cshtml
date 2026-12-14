@@ -2,13 +2,13 @@
 @model AciesExamProject.Pages.PackagePlanPages.DetailsModel
 
 @{
-    ViewData["Title"] = "Details";
+    ViewData["Title"] = "Detaljer";
 }
 
-<h1>Details</h1>
+<h1>Detaljer for pakkeplan</h1>
 
 <div>
-    <h4>PackagePlan</h4>
+    <h4>Pakkeplan</h4>
     <hr />
     <dl class="row">
         <dt class = "col-sm-2">
@@ -26,6 +26,6 @@
     </dl>
 </div>
 <div>
-    <a asp-page="./Edit" asp-route-id="@Model.PackagePlan.Id">Edit</a> |
-    <a asp-page="./Index">Back to List</a>
+    <a asp-page="./Edit" asp-route-id="@Model.PackagePlan.Id">Rediger</a> |
+    <a asp-page="./Index">Tilbage til liste</a>
 </div>

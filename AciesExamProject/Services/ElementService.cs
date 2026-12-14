@@ -30,8 +30,12 @@ public class ElementService
             .ToListAsync();
     }
 
-    public async Task<Element?> GetById(int id)
+    public async Task<Element?> GetById(int? id)
     {
+        if (id == null) {
+            return null;
+        }
+
         return await _context.Elements
             .FirstOrDefaultAsync(e => e.Id == id);
     }

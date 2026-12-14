@@ -27,6 +27,15 @@ public class SettingsService
             .FirstOrDefaultAsync(s => s.Id == id);
     }
 
+    public async Task<Settings> Create(Settings settings)
+    {
+        ValidateSettings(settings);
+
+        _context.Settings.Add(settings);
+        await _context.SaveChangesAsync();
+        return settings;
+    }
+
     public async Task<bool> Update(Settings settings)
     {
         ValidateSettings(settings);

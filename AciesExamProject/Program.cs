@@ -22,6 +22,9 @@ builder.Services.AddDefaultIdentity<IdentityUser>(options =>
 builder.Services.AddRazorPages();
 
 builder.Services.AddScoped<ElementService>();
+builder.Services.AddScoped<OrderService>();
+builder.Services.AddScoped<PalletService>();
+builder.Services.AddScoped<SettingsService>();
 
 var app = builder.Build();
 
