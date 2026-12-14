@@ -95,6 +95,9 @@ public class PackagePlanService
     {
         var plan = await _context.Set<PackagePlan>()
             .AsNoTracking()
+            .Include(p => p.Orders)
+            .Include(p => p.Pallets)
+            .ThenInclude(pal => pal.Elements)
             .FirstOrDefaultAsync(p => p.Id == planId);
 
         if (plan is null)
@@ -102,27 +105,67 @@ public class PackagePlanService
             return null;
         }
 
-        var orderIds = await _context.Orders
-            .AsNoTracking()
-            .Where(o => o.PackagePlanId == planId)
+        var orderIds = plan.Orders
             .Select(o => o.Id)
-            .ToListAsync();
+            .Distinct()
+            .OrderBy(id => id)
+            .ToList();
 
         return MapToResultDto(plan, orderIds);
     }
     
     private static PackingPlanResultDto MapToResultDto(PackagePlan plan, IReadOnlyList<int> orderIds)
     {
-        var pallets = Array.Empty<PalletResultDto>();
+        var palletDtos = plan.Pallets
+            .OrderBy(p => p.Id)
+            .Select(pallet =>
+            {
+                var placedElements = pallet.Elements
+                    .OrderBy(e => e.SlotNumber)
+                    .ThenBy(e => e.Id)
+                    .Select(e => new PlacedElementDto(
+                        ElementId: e.Id,
+                        OrderId: e.OrderId,
+                        Brand: e.Brand ?? string.Empty,
+                        BatchNumber: e.BatchNumber,
+                        SlotNo: e.SlotNumber,
+                        Length: e.Length,
+                        Width: e.Width,
+                        Height: e.Height,
+                        Weight: e.Weight,
+                        IsRotated: false // Sæt til faktisk felt hvis I gemmer rotation på Element
+                    ))
+                    .ToList();
+
+                var currentWeight = placedElements.Sum(e => e.Weight);
+                var currentHeight = placedElements.Count > 0 ? placedElements.Max(e => e.Height) : 0.0;
+
+                return new PalletResultDto(
+                    PalletId: pallet.Id,
+                    PalletType: pallet.Type ?? "Ukendt palle",
+                    CurrentWeight: currentWeight,
+                    MaxWeight: pallet.MaxWeight,
+                    CurrentHeight: currentHeight,
+                    MaxHeight: pallet.MaxHeight,
+                    PlacedElements: placedElements
+                );
+            })
+            .ToList();
+        
+        var totalCurrentWeight = palletDtos.Sum(p => p.CurrentWeight);
+        var totalMaxWeight = palletDtos.Sum(p => p.MaxWeight);
+        var totalUtilization = totalMaxWeight > 0
+            ? Math.Round((totalCurrentWeight / totalMaxWeight) * 100, 1)
+            : 0.0;
 
         return new PackingPlanResultDto(
             PackagePlanId: plan.Id,
             CreatedDate: plan.CreatedDate,
             Completed: plan.Completed,
             OrderIds: orderIds,
-            Pallets: pallets,
-            TotalUtilizationPercentage: 0.0,
-            TotalPalletsUsed: pallets.Length
+            Pallets: palletDtos,
+            TotalUtilizationPercentage: totalUtilization,
+            TotalPalletsUsed: palletDtos.Count
         );
     }
 
@@ -160,18 +203,35 @@ public class PackagePlanService
     public async Task<bool> DeletePlan(int planId)
     {
         var existing = await _context.Set<PackagePlan>()
+            .Include(p => p.Pallets)
+            .ThenInclude(pal => pal.Elements)
             .FirstOrDefaultAsync(p => p.Id == planId);
 
         if (existing is null)
             return false;
 
+        foreach (var pallet in existing.Pallets)
+        {
+            foreach (var element in pallet.Elements)
+            {
+                element.PalletId = null;
+                element.SlotNumber = null;
+            }
+        }
+        
+
         var linkedOrders = await _context.Orders
             .Where(o => o.PackagePlanId == planId)
             .ToListAsync();
 
-        foreach (var order in _context.Orders)
+        foreach (var order in linkedOrders)
         {
             order.PackagePlanId = null;
+        }
+
+        if (existing.Pallets.Count > 0)
+        {
+            _context.RemoveRange(existing.Pallets);
         }
 
         _context.Remove(existing);

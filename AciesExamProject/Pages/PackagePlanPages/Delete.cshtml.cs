@@ -3,16 +3,17 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 using AciesExamProject.Models;
 using AciesExamProject.Data;
+using AciesExamProject.Services;
 
 namespace AciesExamProject.Pages.PackagePlanPages;
 
 public class DeleteModel : PageModel
 {
-    private readonly AppDbContext _context;
+    private readonly PackagePlanService _packagePlanService;
 
-    public DeleteModel(AppDbContext context)
+    public DeleteModel(PackagePlanService packagePlanService)
     {
-        _context = context;
+        _packagePlanService = packagePlanService;
     }
 
     [BindProperty]
@@ -25,14 +26,14 @@ public class DeleteModel : PageModel
             return NotFound();
         }
 
-        var packageplan = await _context.PackagePlans.FirstOrDefaultAsync(m => m.Id == id);
+        var packageplan = await _packagePlanService.GetPlanById(id.Value);
         if (packageplan is null)
         {
             return NotFound();
         }
         else
         {
-            PackagePlan = packageplan.convertToViewModel(true);
+            PackagePlan = packageplan.ConvertToViewModel(true);
         }
 
         return Page();
@@ -45,11 +46,11 @@ public class DeleteModel : PageModel
             return NotFound();
         }
 
-        var packagePlan = await _context.PackagePlans.FindAsync(id);
-
-        if (packagePlan != null){
-            _context.PackagePlans.Remove(packagePlan);
-            await _context.SaveChangesAsync();
+        var packagePlan = await _packagePlanService.GetPlanById(id.Value);
+        
+        if (packagePlan != null)
+        {
+            await _packagePlanService.DeletePlan(id.Value);
         }
 
         return RedirectToPage("./Index");

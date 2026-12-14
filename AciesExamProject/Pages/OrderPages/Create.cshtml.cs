@@ -30,7 +30,7 @@ public class CreateModel : PageModel
         Order newOrder = Order.convertToEntity(false);
 
         // Midlertidig bruger til test
-        newOrder.UserId = "9ccaf725-a19d-40e5-acd7-fb7bf8fe779d";
+        newOrder.UserId = "3334a143-0f85-4d20-9b1a-61386469e170";
 
         await _context.Create(newOrder);
 

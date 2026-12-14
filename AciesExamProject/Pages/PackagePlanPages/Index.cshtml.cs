@@ -17,7 +17,7 @@ public class IndexModel : PageModel {
 
     public async Task OnGetAsync() {
         PackagePlan = await _context.PackagePlans
-            .Select(p => p.convertToViewModel(true))
+            .Select(p => p.ConvertToViewModel(true))
             .ToListAsync();
     }
 }

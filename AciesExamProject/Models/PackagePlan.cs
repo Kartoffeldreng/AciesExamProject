@@ -12,7 +12,7 @@ public class PackagePlan {
     //Reference navigation properties
     public Settings Settings { get; set; }
 
-    public PackagePlanViewModel convertToViewModel(bool includeId) {
+    public PackagePlanViewModel ConvertToViewModel(bool includeId) {
         PackagePlanViewModel packagePlan = new() {
             CreatedDate = this.CreatedDate,
             Completed = this.Completed

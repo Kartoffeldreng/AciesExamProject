@@ -6,7 +6,7 @@
         string Brand,
         int BatchNumber,
     
-        int SlotNo,
+        int? SlotNo,
         double Length,
         double Width,
         double Height,
