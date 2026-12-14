@@ -27,7 +27,7 @@ public class PackagePlanService
         _optimizationAlgorithm = optimizationAlgorithm;
     }
 
-    /*public async Task<PackingPlanResultDto> GenerateAndSavePlan(List<int> orderIds, int? settingsId = null)
+    public async Task<PackingPlanResultDto> GenerateAndSavePlan(List<int> orderIds, int? settingsId = null)
     {
         if (orderIds is null || orderIds.Count == 0)
         {
@@ -57,8 +57,7 @@ public class PackagePlanService
             throw new InvalidOperationException("Der blev ikke fundet nogen indstillinger.");
         }
 
-        var plan = _optimizationAlgorithm.GeneratePackagePlan(orders, activePallets, settings);
-        plan.CreatedDate = DateTime.UtcNow;
+        var plan = _optimizationAlgorithm.CalculatePackagePlan(orders, activePallets, settings);
 
         _context.Add(plan);
         await _context.SaveChangesAsync();
@@ -68,12 +67,10 @@ public class PackagePlanService
             order.PackagePlanId = plan.Id;
         }
 
-        settings.PackagePlanId = plan.Id;
         await _context.SaveChangesAsync();
 
         return MapToResultDto(plan, orders.Select(o => o.Id).ToList());
     }
-    */
     
     public async Task<PackingPlanResultDto?> GetPlanResult(int planId)
     {

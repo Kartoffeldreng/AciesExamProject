@@ -25,6 +25,8 @@ builder.Services.AddScoped<ElementService>();
 builder.Services.AddScoped<OrderService>();
 builder.Services.AddScoped<PalletService>();
 builder.Services.AddScoped<SettingsService>();
+builder.Services.AddScoped<PackagePlanService>();
+builder.Services.AddScoped<IOptimizationAlgorithmService, OptimizationAlgorithmService>();
 
 var app = builder.Build();
 
