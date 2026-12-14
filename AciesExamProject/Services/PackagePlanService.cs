@@ -26,7 +26,25 @@ public class PackagePlanService
         _settingsService = settingsService;
         _optimizationAlgorithm = optimizationAlgorithm;
     }
+    
+    
+    public async Task<List<PackagePlan>> GetAllPlans()
+    {
+        return await _context.Set<PackagePlan>()
+            .AsNoTracking()
+            .OrderByDescending(p => p.CreatedDate)
+            .ThenByDescending(p => p.Id)
+            .ToListAsync();
+    }
 
+    // Bruges til rediger / slet
+    public async Task<PackagePlan?> GetPlanById(int planId)
+    {
+        return await _context.Set<PackagePlan>()
+            .AsNoTracking()
+            .FirstOrDefaultAsync(p => p.Id == planId);
+    }
+    
     public async Task<PackingPlanResultDto> GenerateAndSavePlan(List<int> orderIds, int? settingsId = null)
     {
         if (orderIds is null || orderIds.Count == 0)
@@ -72,6 +90,7 @@ public class PackagePlanService
         return MapToResultDto(plan, orders.Select(o => o.Id).ToList());
     }
     
+    // Bruges til at vise detaljer side
     public async Task<PackingPlanResultDto?> GetPlanResult(int planId)
     {
         var plan = await _context.Set<PackagePlan>()
@@ -106,4 +125,59 @@ public class PackagePlanService
             TotalPalletsUsed: pallets.Length
         );
     }
+
+    public async Task<bool> UpdatePlan(PackagePlan plan)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+
+        var existing = await _context.Set<PackagePlan>()
+            .FirstOrDefaultAsync(p => p.Id == plan.Id);
+
+        if (existing is null)
+            return false;
+
+        existing.CreatedDate = plan.CreatedDate;
+        existing.Completed = plan.Completed;
+
+        await _context.SaveChangesAsync();
+        return true;
+    }
+
+    // Til toggle knap på oversigten
+    public async Task<bool> SetCompleted(int planId, bool completed)
+    {
+        var existing = await _context.Set<PackagePlan>()
+            .FirstOrDefaultAsync(p => p.Id == planId);
+
+        if (existing is null)
+            return false;
+        
+        existing.Completed = completed;
+        await _context.SaveChangesAsync();
+        return true;
+    }
+
+    public async Task<bool> DeletePlan(int planId)
+    {
+        var existing = await _context.Set<PackagePlan>()
+            .FirstOrDefaultAsync(p => p.Id == planId);
+
+        if (existing is null)
+            return false;
+
+        var linkedOrders = await _context.Orders
+            .Where(o => o.PackagePlanId == planId)
+            .ToListAsync();
+
+        foreach (var order in _context.Orders)
+        {
+            order.PackagePlanId = null;
+        }
+
+        _context.Remove(existing);
+        await _context.SaveChangesAsync();
+        return true;
+    }
+    
+    
 }
