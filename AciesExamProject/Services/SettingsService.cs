@@ -39,10 +39,7 @@ public class SettingsService
             return false;
         }
 
-        existing.AllowRotateGeometryOverMaxHeight = settings.AllowRotateGeometryOverMaxHeight;
         existing.EndPlateAddition = settings.EndPlateAddition;
-        existing.HeightWidthFactor = settings.HeightWidthFactor;
-        existing.HeightWidthFactorSingleElement = settings.HeightWidthFactorSingleElement;
         existing.MaxElementStackingWeight = settings.MaxElementStackingWeight;
         existing.MaxLayers = settings.MaxLayers;
         existing.MaxRotatableWeight = settings.MaxRotatableWeight;
@@ -86,14 +83,12 @@ public class SettingsService
             throw new ArgumentException("MaxSpaces skal være større end 0.", nameof(settings));
 
         if (settings.MaxRotatableWeight < 0 ||
-            settings.HeightWidthFactor < 0 ||
-            settings.HeightWidthFactorSingleElement < 0 ||
             settings.MaxStackingHeight < 0 ||
             settings.EndPlateAddition < 0 ||
             settings.MaxElementStackingWeight < 0)
         {
             throw new ArgumentException(
-                "Vægtgrænser, faktorer, højde og endestykkeplade må ikke være negative.",
+                "Vægtgrænser, højde og endestykkeplade må ikke være negative.",
                 nameof(settings));
         }
 

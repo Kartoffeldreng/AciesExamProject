@@ -189,16 +189,7 @@ namespace AciesExamProject.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<bool>("AllowRotateGeometryOverMaxHeight")
-                        .HasColumnType("bit");
-
                     b.Property<double>("EndPlateAddition")
-                        .HasColumnType("float");
-
-                    b.Property<double>("HeightWidthFactor")
-                        .HasColumnType("float");
-
-                    b.Property<double>("HeightWidthFactorSingleElement")
                         .HasColumnType("float");
 
                     b.Property<double>("MaxElementStackingWeight")

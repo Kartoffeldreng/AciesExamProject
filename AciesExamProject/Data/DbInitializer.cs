@@ -42,12 +42,9 @@ public class DbInitializer
                 MaxLayers = 2,
                 MaxSpaces = 5,
                 MaxRotatableWeight = 100.0,
-                HeightWidthFactor = 0.0,
-                HeightWidthFactorSingleElement = 0.0,
                 MaxStackingHeight = 0.0,
                 EndPlateAddition = 30.0,
-                MaxElementStackingWeight = 40.0,
-                AllowRotateGeometryOverMaxHeight = false
+                MaxElementStackingWeight = 40.0
             });
             await context.SaveChangesAsync(); // gemmes i db hvis den ikke findes
         }
