@@ -9,11 +9,11 @@ namespace AciesExamProject.Pages.PackagePlanPages;
 
 public class DeleteModel : PageModel
 {
-    private readonly PackagePlanService _context;
+    private readonly PackagePlanService _packagePlanService;
 
-    public DeleteModel(PackagePlanService context)
+    public DeleteModel(PackagePlanService packagePlanService)
     {
-        _context = context;
+        _packagePlanService = packagePlanService;
     }
 
     [BindProperty]
@@ -22,15 +22,14 @@ public class DeleteModel : PageModel
     public async Task<IActionResult> OnGetAsync(int id)
     {
 
-        var packageplan = await _context.GetPlanById(id);
-
+        var packageplan = await _packagePlanService.GetPlanById(id.Value);
         if (packageplan is null)
         {
             return NotFound();
         }
         else
         {
-            PackagePlan = packageplan.convertToViewModel(true);
+            PackagePlan = packageplan.ConvertToViewModel(true);
         }
 
         return Page();
@@ -38,10 +37,12 @@ public class DeleteModel : PageModel
 
     public async Task<IActionResult> OnPostAsync(int id) {
 
-        if (_context.GetPlanById == null)
-            return NotFound();
-
-        await _context.DeletePlan(id);
+        var packagePlan = await _packagePlanService.GetPlanById(id.Value);
+        
+        if (packagePlan != null)
+        {
+            await _packagePlanService.DeletePlan(id.Value);
+        }
 
         return RedirectToPage("./Index");
     }

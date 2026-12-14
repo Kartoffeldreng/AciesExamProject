@@ -27,7 +27,7 @@ public class EditModel : PageModel
         {
             return NotFound();
         }
-        PackagePlan = packageplan.convertToViewModel(true);
+        PackagePlan = packageplan.ConvertToViewModel(true);
         return Page();
     }
 

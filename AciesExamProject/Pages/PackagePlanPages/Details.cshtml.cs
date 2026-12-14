@@ -3,34 +3,32 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 using AciesExamProject.Models;
 using AciesExamProject.Data;
+using AciesExamProject.DTOs;
 using AciesExamProject.Services;
 
 namespace AciesExamProject.Pages.PackagePlanPages;
 
 public class DetailsModel : PageModel
-{
-    private readonly PackagePlanService _context;
-    public DetailsModel(PackagePlanService context)
+{   
+    private readonly PackagePlanService _packagePlanService;
+    
+    public DetailsModel(PackagePlanService packagePlanService)
     {
-        _context = context;
+        _packagePlanService = packagePlanService;
     }
 
-    public PackagePlanViewModel PackagePlan { get; set; } = default!;
-
-    public async Task<IActionResult> OnGetAsync(int id)
+    public PackingPlanResultDto PlanResult { get; set; } = default!;
+    
+    public async Task<IActionResult> OnGetAsync(int? id)
     {
 
-        var packageplan = await _context.GetPlanById(id);
-
-        if (packageplan is null)
+        var result = await _packagePlanService.GetPlanResult(id.Value);
+        if (result is null)
         {
             return NotFound();
         }
-        else
-        {
-            PackagePlan = packageplan.convertToViewModel(true);
-        }
 
+        PlanResult = result;
         return Page();
     }
 }

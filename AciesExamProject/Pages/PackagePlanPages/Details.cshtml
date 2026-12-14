@@ -1,31 +1,138 @@
 @page
 @model AciesExamProject.Pages.PackagePlanPages.DetailsModel
+@using System.Globalization
 
 @{
     ViewData["Title"] = "Detaljer";
+    var dk = CultureInfo.GetCultureInfo("da-DK");
+    var plan = Model.PlanResult;
+    var totalCurrentWeight = plan.Pallets.Sum(p => p.CurrentWeight);
+    var totalMaxWeight = plan.Pallets.Sum(p => p.MaxWeight);
 }
 
 <h1>Detaljer for pakkeplan</h1>
+<h4>Pakkeplan #@plan.PackagePlanId</h4>
+<hr />
 
-<div>
-    <h4>Pakkeplan</h4>
-    <hr />
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.PackagePlan.CreatedDate)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.PackagePlan.CreatedDate)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.PackagePlan.Completed)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.PackagePlan.Completed)
-        </dd>
-    </dl>
+<div class="row mb-3">
+    <div class="col-md-4">
+        <dl class="row mb-0">
+            <dt class="col-sm-5">Oprettelsesdato</dt>
+            <dd class="col-sm-7">@plan.CreatedDate.ToString("dd.MM.yyyy", dk)</dd>
+
+            <dt class="col-sm-5">Afsluttet</dt>
+            <dd class="col-sm-7">
+                <input type="checkbox" disabled @(plan.Completed ? "checked" : null) />
+            </dd>
+
+            <dt class="col-sm-5">Tilknyttede ordrer</dt>
+            <dd class="col-sm-7">
+                @if (plan.OrderIds.Count == 0)
+                {
+                    <span class="text-muted">Ingen</span>
+                }
+                else
+                {
+                    @foreach (var orderId in plan.OrderIds)
+                    {
+                        <span class="badge bg-light text-dark border me-1">#@orderId</span>
+                    }
+                }
+            </dd>
+        </dl>
+    </div>
+
+    <div class="col-md-4">
+        <dl class="row mb-0">
+            <dt class="col-sm-5">Antal paller</dt>
+            <dd class="col-sm-7">@plan.TotalPalletsUsed @(plan.TotalPalletsUsed == 1 ? "palle" : "paller")</dd>
+        </dl>
+    </div>
+
+    <div class="col-md-4">
+        <dl class="row mb-0">
+            <dt class="col-sm-6">Samlet udnyttelse</dt>
+            <dd class="col-sm-6">@plan.TotalUtilizationPercentage.ToString("0.0", dk)%</dd>
+
+            <dt class="col-sm-6">Samlet vægt</dt>
+            <dd class="col-sm-6">@totalCurrentWeight.ToString("0.0", dk) kg / @totalMaxWeight.ToString("0.0", dk) kg</dd>
+        </dl>
+    </div>
 </div>
-<div>
-    <a asp-page="./Edit" asp-route-id="@Model.PackagePlan.Id">Rediger</a> |
+
+<div class="mb-4">
+    <a asp-page="./Edit" asp-route-id="@plan.PackagePlanId">Rediger</a> |
+    <a asp-page="./Delete" asp-route-id="@plan.PackagePlanId">Slet</a> |
     <a asp-page="./Index">Tilbage til liste</a>
 </div>
+
+<h4 class="mt-4 mb-3">Paller og elementer i pakkeplanen</h4>
+
+@if (plan.Pallets.Count == 0)
+{
+    <p class="text-muted">Der er ingen paller knyttet til denne pakkeplan.</p>
+}
+else
+{
+    var palletIndex = 1;
+    foreach (var pallet in plan.Pallets)
+    {
+        var weightPct = pallet.MaxWeight > 0
+            ? (int)Math.Round((pallet.CurrentWeight / pallet.MaxWeight) * 100.0)
+            : 0;
+        var heightPct = pallet.MaxHeight > 0
+            ? (int)Math.Round((pallet.CurrentHeight / pallet.MaxHeight) * 100.0)
+            : 0;
+
+        <div class="card mb-4 shadow-sm">
+            <div class="card-header bg-light">
+                <div class="fw-semibold mb-1">
+                    Palle #@palletIndex — @pallet.PalletType
+                </div>
+                <div class="d-flex flex-wrap gap-2 small">
+                    <span class="badge bg-white text-dark border">
+                        Maks vægt: @pallet.MaxWeight.ToString("0.#", dk) kg | Aktuel vægt: @pallet.CurrentWeight.ToString("0.#", dk) kg (@weightPct%)
+                    </span>
+                    <span class="badge bg-white text-dark border">
+                        Maks højde: @pallet.MaxHeight.ToString("0.#", dk) cm | Aktuel højde: @pallet.CurrentHeight.ToString("0.#", dk) cm (@heightPct%)
+                    </span>
+                </div>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 align-middle">
+                        <thead>
+                            <tr>
+                                <th>Slot</th>
+                                <th>Element-ID</th>
+                                <th>Ordre</th>
+                                <th>Brand</th>
+                                <th>Batch</th>
+                                <th>Mål (L×B×H)</th>
+                                <th>Vægt</th>
+                                <th>Roteret</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var el in pallet.PlacedElements)
+                            {
+                                <tr>
+                                    <td>@el.SlotNo</td>
+                                    <td>#@el.ElementId</td>
+                                    <td>#@el.OrderId</td>
+                                    <td>@el.Brand</td>
+                                    <td>@el.BatchNumber</td>
+                                    <td>@el.Length.ToString("0.#", dk) × @el.Width.ToString("0.#", dk) × @el.Height.ToString("0.#", dk) cm</td>
+                                    <td>@el.Weight.ToString("0.0", dk) kg</td>
+                                    <td>@(el.IsRotated ? "Ja" : "Nej")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        palletIndex++;
+    }
+}

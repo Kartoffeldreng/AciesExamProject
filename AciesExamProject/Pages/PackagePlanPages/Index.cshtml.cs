@@ -8,16 +8,20 @@ using AciesExamProject.Services;
 namespace AciesExamProject.Pages.PackagePlanPages;
 
 public class IndexModel : PageModel {
-    private readonly PackagePlanService _context;
+    private readonly PackagePlanService _packagePlanService;
 
-    public IndexModel(PackagePlanService context) {
-        _context = context;
+    public IndexModel(PackagePlanService packagePlanService) {
+        _packagePlanService = packagePlanService;
     }
 
     public IList<PackagePlanViewModel> PackagePlan { get; set; } = default!;
 
     public async Task OnGetAsync() {
-        var packagePlans = await _context.GetAllPlans();
+        PackagePlan = await _packagePlanService.PackagePlans
+            .Select(p => p.ConvertToViewModel(true))
+            .ToListAsync();
+        
+      var packagePlans = await _packagePlanService.GetAllPlans();
 
         PackagePlan = packagePlans
             .Select(e => e.convertToViewModel(true))
