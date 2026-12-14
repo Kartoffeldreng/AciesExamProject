@@ -1,28 +1,25 @@
 using AciesExamProject.Data;
 using AciesExamProject.Models;
+using AciesExamProject.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
 namespace AciesExamProject.Services;
 
-public class ElementService
-{
+public class ElementService : IElementService {
     private readonly AppDbContext _context;
 
-    public ElementService(AppDbContext context)
-    {
+    public ElementService(AppDbContext context) {
         _context = context;
     }
 
-    public async Task<List<Element>> GetAll()
-    {
+    public async Task<List<Element>> GetAll() {
         return await _context.Elements
             .AsNoTracking()
             .OrderBy(e => e.Id)
             .ToListAsync();
     }
 
-    public async Task<List<Element>> GetByOrderId(int orderId)
-    {
+    public async Task<List<Element>> GetByOrderId(int orderId) {
         return await _context.Elements
             .AsNoTracking()
             .Where(e => e.OrderId == orderId)
@@ -30,8 +27,7 @@ public class ElementService
             .ToListAsync();
     }
 
-    public async Task<Element?> GetById(int? id)
-    {
+    public async Task<Element?> GetById(int? id) {
         if (id == null) {
             return null;
         }
@@ -40,8 +36,7 @@ public class ElementService
             .FirstOrDefaultAsync(e => e.Id == id);
     }
 
-    public async Task<Element> Create(Element element)
-    {
+    public async Task<Element> Create(Element element) {
         ValidateElement(element);
 
         var orderExist = await _context.Orders.AnyAsync(o => o.Id == element.OrderId);
@@ -55,8 +50,7 @@ public class ElementService
         return element;
     }
 
-    public async Task<bool> Update(Element element)
-    {
+    public async Task<bool> Update(Element element) {
         ValidateElement(element);
 
         var existing = await _context.Elements
@@ -68,8 +62,7 @@ public class ElementService
             return false;
         }
 
-        if (existing.Order is not null && existing.Order.Completed)
-        {
+        if (existing.Order is not null && existing.Order.Completed) {
             return false;
         }
         
@@ -85,24 +78,20 @@ public class ElementService
         return true;
     }
 
-    public async Task<bool> Delete(int id)
-    {
+    public async Task<bool> Delete(int id) {
         var existing = await _context.Elements
             .Include(e => e.Order)
             .FirstOrDefaultAsync(e => e.Id == id);
 
-        if (existing is null)
-        {
+        if (existing is null) {
             return false;
         }
 
-        if (existing.PalletId.HasValue)
-        {
+        if (existing.PalletId.HasValue) {
             return false;
         }
 
-        if (existing.Order is not null && existing.Order.Completed)
-        {
+        if (existing.Order is not null && existing.Order.Completed) {
             return false;
         }
 
@@ -111,18 +100,15 @@ public class ElementService
         return true;
     }
 
-    private static void ValidateElement(Element element)
-    {
+    private static void ValidateElement(Element element) {
         ArgumentNullException.ThrowIfNull(element);
 
-        if (element.OrderId <= 0)
-        {
+        if (element.OrderId <= 0) {
             throw new ArgumentException("OrderId skal være større end 0.", nameof(element));
         }
         
         if (element.Length < 0 || element.Width < 0 || element.Height < 0 ||
-            element.Weight < 0 || element.BatchNumber < 0)
-        {
+            element.Weight < 0 || element.BatchNumber < 0) {
             throw new ArgumentException("Mål, vægt og batchnumber må ikke være negative.", nameof(element));
         }
     }

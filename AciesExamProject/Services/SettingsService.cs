@@ -4,31 +4,26 @@ using Microsoft.EntityFrameworkCore;
 
 namespace AciesExamProject.Services;
 
-public class SettingsService
-{
+public class SettingsService : ISettingsService {
     private readonly AppDbContext _context;
 
-    public SettingsService(AppDbContext context)
-    {
+    public SettingsService(AppDbContext context) {
         _context = context;
     }
 
-    public async Task<List<Settings>> GetAll()
-    {
+    public async Task<List<Settings>> GetAll() {
         return await _context.Settings
             .AsNoTracking()
             .OrderByDescending(s => s.Id)
             .ToListAsync();
     }
 
-    public async Task<Settings?> GetById(int id)
-    {
+    public async Task<Settings?> GetById(int id) {
         return await _context.Settings
             .FirstOrDefaultAsync(s => s.Id == id);
     }
 
-    public async Task<Settings> Create(Settings settings)
-    {
+    public async Task<Settings> Create(Settings settings) {
         ValidateSettings(settings);
 
         _context.Settings.Add(settings);
@@ -36,15 +31,13 @@ public class SettingsService
         return settings;
     }
 
-    public async Task<bool> Update(Settings settings)
-    {
+    public async Task<bool> Update(Settings settings) {
         ValidateSettings(settings);
         
         var existing = await _context.Settings
             .FirstOrDefaultAsync(s => s.Id == settings.Id);
 
-        if (existing is null)
-        {
+        if (existing is null) {
             return false;
         }
 
@@ -60,18 +53,15 @@ public class SettingsService
         return true;
     }
 
-    public async Task<bool> Delete(int id)
-    {
+    public async Task<bool> Delete(int id) {
         var existing = await _context.Settings
             .FirstOrDefaultAsync(s => s.Id == id);
 
-        if (existing is null)
-        {
+        if (existing is null) {
             return false;
         }
 
-        if (existing.PackagePlanId.HasValue)
-        {
+        if (existing.PackagePlanId.HasValue) {
             return false;
         }
         
@@ -81,8 +71,7 @@ public class SettingsService
     }
     
 
-    private static void ValidateSettings(Settings settings)
-    {
+    private static void ValidateSettings(Settings settings) {
         ArgumentNullException.ThrowIfNull(settings);
 
         if (settings.MaxLayers <= 0)
@@ -94,8 +83,7 @@ public class SettingsService
         if (settings.MaxRotatableWeight < 0 ||
             settings.MaxStackingHeight < 0 ||
             settings.EndPlateAddition < 0 ||
-            settings.MaxElementStackingWeight < 0)
-        {
+            settings.MaxElementStackingWeight < 0) {
             throw new ArgumentException(
                 "Vægtgrænser, højde og endestykkeplade må ikke være negative.",
                 nameof(settings));

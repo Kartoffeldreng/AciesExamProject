@@ -4,17 +4,14 @@
 
     namespace AciesExamProject.Services;
 
-    public class OrderService
-    {
+    public class OrderService : IOrderService {
         private readonly AppDbContext _context;
 
-        public OrderService(AppDbContext context)
-        {
+        public OrderService(AppDbContext context) {
             _context = context;
         }
 
-        public async Task<List<Order>> GetAll()
-        {
+        public async Task<List<Order>> GetAll() {
             return await _context.Orders
                 .AsNoTracking()
                 .OrderByDescending(o => o.CreatedDate)
@@ -22,15 +19,13 @@
                 .ToListAsync();
         }
         
-        public async Task<Order?> GetById(int id)
-        {
+        public async Task<Order?> GetById(int id) {
             return await _context.Orders
                 .Include(o => o.Elements)
                 .FirstOrDefaultAsync(o => o.Id == id);
         }
         
-        public async Task<Order> Create(Order order)
-        {
+        public async Task<Order> Create(Order order) {
             ValidateOrder(order);
             
             _context.Add(order);
@@ -38,21 +33,18 @@
             return order;
         }
 
-        public async Task<bool> Update(Order order)
-        {
+        public async Task<bool> Update(Order order) {
             ValidateOrder(order);
 
             var existing = await _context.Orders
                 .Include(o => o.Elements)
                 .FirstOrDefaultAsync(o => o.Id == order.Id);
 
-            if (existing is null)
-            {
+            if (existing is null) {
                 return false;
             }
 
-            if (existing.Completed)
-            {
+            if (existing.Completed) {
                 return false;
             }
 
@@ -64,10 +56,8 @@
                 .Where(ex => ex.Id != 0 && order.Elements.All(inc => inc.Id != ex.Id))
                 .ToList();
 
-            foreach (var element in elementsToRemove)
-            {
-                if (element.PalletId.HasValue)
-                {
+            foreach (var element in elementsToRemove) {
+                if (element.PalletId.HasValue) {
                     throw new InvalidOperationException(
                         $"Elementet med Id {element.Id} kan ikke fjernes, fordi den er tildelt en palle");
                 }
@@ -77,13 +67,11 @@
             }
 
             // Tilføj nye elementer
-            foreach (var incoming in order.Elements)
-            {
+            foreach (var incoming in order.Elements) {
                 var alreadyExists = incoming.Id != 0 &&
                                     existing.Elements.Any(ex => ex.Id == incoming.Id);
 
-                if (!alreadyExists)
-                {
+                if (!alreadyExists) {
                     existing.Elements.Add(incoming);
                 }
             }
@@ -92,32 +80,27 @@
             return true;
         }
         
-        public async Task<bool> Delete(int id)
-        {
+        public async Task<bool> Delete(int id) {
             var existingOrder = await _context.Orders
                 .Include(o => o.Elements)
                 .FirstOrDefaultAsync(o => o.Id == id);
 
-            if (existingOrder is null)
-            {
+            if (existingOrder is null) {
                 return false;
             }
             
-            if (existingOrder.Completed)
-            {
+            if (existingOrder.Completed) {
                 return false;
             }
             
             var isAssignedToPackagePlan = existingOrder.PackagePlanId.HasValue;
             
-            if (isAssignedToPackagePlan)
-            {
+            if (isAssignedToPackagePlan) {
                 return false;
             }
 
             var hasAssignedElements = existingOrder.Elements.Any(e => e.PalletId.HasValue);
-            if (hasAssignedElements)
-            {
+            if (hasAssignedElements) {
                 throw new InvalidOperationException(
                     $"Ordren med Id {id} kan ikke slettes, fordi den indeholder elementer, der er tildelt en palle");
             }
@@ -127,29 +110,24 @@
             return true;
         }
         
-        private static void ValidateOrder(Order order)
-        {
+        private static void ValidateOrder(Order order) {
             // Håndterer om en ordre eksisterer
             ArgumentNullException.ThrowIfNull(order);
             
             // Tjek at UserId er der
-            if (string.IsNullOrWhiteSpace(order.UserId))
-            {
+            if (string.IsNullOrWhiteSpace(order.UserId)) {
                 throw new ArgumentException("UserId skal udfyldes", nameof(order));
             }
             
             // Tjek at målene ikke er negative
-            foreach (var element in order.Elements)
-            {
+            foreach (var element in order.Elements) {
                 ArgumentNullException.ThrowIfNull(element);
 
-                if (element.Height <= 0 || element.Weight <= 0 || element.Length <= 0 || element.Width <= 0)
-                {
+                if (element.Height <= 0 || element.Weight <= 0 || element.Length <= 0 || element.Width <= 0) {
                     throw new ArgumentException("Længde, bredde, højde og vægt skal være større end 0", nameof(element));
                 }
 
-                if (element.BatchNumber < 0)
-                {
+                if (element.BatchNumber < 0) {
                     throw new ArgumentException("BatchNumber må ikke være negativt", nameof(order));
                 }
             }

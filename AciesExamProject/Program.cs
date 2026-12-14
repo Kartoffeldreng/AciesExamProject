@@ -29,10 +29,10 @@ builder.Services.AddRazorPages(options => {
     options.Conventions.AllowAnonymousToPage("/Login");
 });
 
-builder.Services.AddScoped<ElementService>();
-builder.Services.AddScoped<OrderService>();
-builder.Services.AddScoped<PalletService>();
-builder.Services.AddScoped<SettingsService>();
+builder.Services.AddScoped<IElementService, ElementService>();
+builder.Services.AddScoped<IOrderService, OrderService>();
+builder.Services.AddScoped<IPalletService, PalletService>();
+builder.Services.AddScoped<ISettingsService, SettingsService>();
 builder.Services.AddScoped<PackagePlanService>();
 builder.Services.AddScoped<IOptimizationAlgorithmService, OptimizationAlgorithmService>();
 builder.Services.AddScoped<LoginService>();
