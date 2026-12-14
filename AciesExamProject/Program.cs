@@ -33,9 +33,10 @@ builder.Services.AddScoped<ElementService>();
 builder.Services.AddScoped<OrderService>();
 builder.Services.AddScoped<PalletService>();
 builder.Services.AddScoped<SettingsService>();
-builder.Services.AddScoped<PackagePlanService>();
+builder.Services.AddScoped<IPackagePlanService, PackagePlanService>();
 builder.Services.AddScoped<IOptimizationAlgorithmService, OptimizationAlgorithmService>();
-builder.Services.AddScoped<LoginService>();
+builder.Services.AddScoped<ILoginService, LoginService>();
+builder.Services.AddScoped<IImportService, ImportService>();
 
 var app = builder.Build();
 

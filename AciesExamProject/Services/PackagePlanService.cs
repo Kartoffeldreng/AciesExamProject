@@ -1,12 +1,12 @@
 using AciesExamProject.Data;
 using AciesExamProject.DTOs;
 using AciesExamProject.Models;
+using AciesExamProject.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
 namespace AciesExamProject.Services;
 
-public class PackagePlanService
-{
+public class PackagePlanService : IPackagePlanService {
     private readonly AppDbContext _context;
     private readonly OrderService _orderService;
     private readonly PalletService _palletService;
@@ -18,8 +18,7 @@ public class PackagePlanService
         OrderService orderService,
         PalletService palletService,
         SettingsService settingsService,
-        IOptimizationAlgorithmService optimizationAlgorithm)
-    {
+        IOptimizationAlgorithmService optimizationAlgorithm) {
         _context = context;
         _orderService = orderService;
         _palletService = palletService;
@@ -28,8 +27,7 @@ public class PackagePlanService
     }
     
     
-    public async Task<List<PackagePlan>> GetAllPlans()
-    {
+    public async Task<List<PackagePlan>> GetAllPlans() {
         return await _context.Set<PackagePlan>()
             .AsNoTracking()
             .OrderByDescending(p => p.CreatedDate)
@@ -38,26 +36,21 @@ public class PackagePlanService
     }
 
     // Bruges til rediger / slet
-    public async Task<PackagePlan?> GetPlanById(int planId)
-    {
+    public async Task<PackagePlan?> GetPlanById(int planId) {
         return await _context.Set<PackagePlan>()
             .AsNoTracking()
             .FirstOrDefaultAsync(p => p.Id == planId);
     }
     
-    public async Task<PackingPlanResultDto> GenerateAndSavePlan(List<int> orderIds, int? settingsId = null)
-    {
-        if (orderIds is null || orderIds.Count == 0)
-        {
+    public async Task<PackingPlanResultDto> GenerateAndSavePlan(List<int> orderIds, int? settingsId = null) {
+        if (orderIds is null || orderIds.Count == 0) {
             throw new ArgumentException("Der skal være mindst en ordre.", nameof(orderIds));
         }
 
         var orders = new List<Order>();
-        foreach (var orderId in orderIds.Distinct())
-        {
+        foreach (var orderId in orderIds.Distinct()) {
             var order = await _orderService.GetById(orderId);
-            if (order is null)
-            {
+            if (order is null) {
                 throw new KeyNotFoundException($"Ordren med Id {orderId} blev ikke fundet.");
             }
             
@@ -70,8 +63,7 @@ public class PackagePlanService
             ? await _settingsService.GetById(settingsId.Value)
             : (await _settingsService.GetAll()).FirstOrDefault();
 
-        if (settings is null)
-        {
+        if (settings is null) {
             throw new InvalidOperationException("Der blev ikke fundet nogen indstillinger.");
         }
 
@@ -80,8 +72,7 @@ public class PackagePlanService
         _context.Add(plan);
         await _context.SaveChangesAsync();
 
-        foreach (var order in orders)
-        {
+        foreach (var order in orders) {
             order.PackagePlanId = plan.Id;
         }
 
@@ -91,8 +82,7 @@ public class PackagePlanService
     }
     
     // Bruges til at vise detaljer side
-    public async Task<PackingPlanResultDto?> GetPlanResult(int planId)
-    {
+    public async Task<PackingPlanResultDto?> GetPlanResult(int planId) {
         var plan = await _context.Set<PackagePlan>()
             .AsNoTracking()
             .Include(p => p.Orders)
@@ -100,8 +90,7 @@ public class PackagePlanService
             .ThenInclude(pal => pal.Elements)
             .FirstOrDefaultAsync(p => p.Id == planId);
 
-        if (plan is null)
-        {
+        if (plan is null) {
             return null;
         }
 
@@ -169,8 +158,7 @@ public class PackagePlanService
         );
     }
 
-    public async Task<bool> UpdatePlan(PackagePlan plan)
-    {
+    public async Task<bool> UpdatePlan(PackagePlan plan) {
         ArgumentNullException.ThrowIfNull(plan);
 
         var existing = await _context.Set<PackagePlan>()
@@ -187,8 +175,7 @@ public class PackagePlanService
     }
 
     // Til toggle knap på oversigten
-    public async Task<bool> SetCompleted(int planId, bool completed)
-    {
+    public async Task<bool> SetCompleted(int planId, bool completed) {
         var existing = await _context.Set<PackagePlan>()
             .FirstOrDefaultAsync(p => p.Id == planId);
 
@@ -200,8 +187,7 @@ public class PackagePlanService
         return true;
     }
 
-    public async Task<bool> DeletePlan(int planId)
-    {
+    public async Task<bool> DeletePlan(int planId) {
         var existing = await _context.Set<PackagePlan>()
             .Include(p => p.Pallets)
             .ThenInclude(pal => pal.Elements)
