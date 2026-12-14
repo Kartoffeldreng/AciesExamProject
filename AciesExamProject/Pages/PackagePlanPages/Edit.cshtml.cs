@@ -3,14 +3,15 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 using AciesExamProject.Models;
 using AciesExamProject.Data;
+using AciesExamProject.Services;
 
 namespace AciesExamProject.Pages.PackagePlanPages;
 
 public class EditModel : PageModel
 {
-    private readonly AppDbContext _context;
+    private readonly PackagePlanService _context;
 
-    public EditModel(AppDbContext context)
+    public EditModel(PackagePlanService context)
     {
         _context = context;
     }
@@ -18,14 +19,10 @@ public class EditModel : PageModel
     [BindProperty]
     public PackagePlanViewModel PackagePlan { get; set; } = default!;
 
-    public async Task<IActionResult> OnGetAsync(int? id)
+    public async Task<IActionResult> OnGetAsync(int id)
     {
-        if (id is null)
-        {
-            return NotFound();
-        }
 
-        var packageplan = await _context.PackagePlans.FirstOrDefaultAsync(m => m.Id == id);
+        var packageplan = await _context.GetPlanById(id);
         if (packageplan is null)
         {
             return NotFound();
@@ -34,38 +31,19 @@ public class EditModel : PageModel
         return Page();
     }
 
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see https://aka.ms/RazorPagesCRUD.
-    public async Task<IActionResult> OnPostAsync()
-    {
-        if (!ModelState.IsValid)
-        {
+    public async Task<IActionResult> OnPostAsync() {
+        if (!ModelState.IsValid) {
             return Page();
         }
 
-        _context.Attach(PackagePlan).State = EntityState.Modified;
+        PackagePlan packagePlan = PackagePlan.convertToEntity(true);
 
-        try
-        {
-            await _context.SaveChangesAsync();
-        }
-        catch (DbUpdateConcurrencyException)
-        {
-            if (!PackagePlanExists(PackagePlan.Id))
-            {
-                return NotFound();
-            }
-            else
-            {
-                throw;
-            }
+        bool success = await _context.UpdatePlan(packagePlan);
+
+        if (!success) {
+            return NotFound();
         }
 
         return RedirectToPage("./Index");
-    }
-
-    private bool PackagePlanExists(int id)
-    {
-        return _context.PackagePlans.Any(e => e.Id == id);
     }
 }

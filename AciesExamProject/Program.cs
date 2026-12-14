@@ -1,5 +1,6 @@
 using AciesExamProject.Data;
 using AciesExamProject.Services;
+using AciesExamProject.Services.Interfaces;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -19,7 +20,14 @@ builder.Services.AddDefaultIdentity<IdentityUser>(options =>
     .AddRoles<IdentityRole>()
     .AddEntityFrameworkStores<AppDbContext>();
 
-builder.Services.AddRazorPages();
+builder.Services.ConfigureApplicationCookie(options => {
+    options.LoginPath = "/Login";
+});
+
+builder.Services.AddRazorPages(options => {
+    options.Conventions.AuthorizeFolder("/");
+    options.Conventions.AllowAnonymousToPage("/Login");
+});
 
 builder.Services.AddScoped<ElementService>();
 builder.Services.AddScoped<OrderService>();
@@ -27,6 +35,7 @@ builder.Services.AddScoped<PalletService>();
 builder.Services.AddScoped<SettingsService>();
 builder.Services.AddScoped<PackagePlanService>();
 builder.Services.AddScoped<IOptimizationAlgorithmService, OptimizationAlgorithmService>();
+builder.Services.AddScoped<LoginService>();
 
 var app = builder.Build();
 

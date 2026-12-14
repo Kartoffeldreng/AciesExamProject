@@ -19,12 +19,8 @@ public class DeleteModel : PageModel
     [BindProperty]
     public PackagePlanViewModel PackagePlan { get; set; } = default!;
 
-    public async Task<IActionResult> OnGetAsync(int? id)
+    public async Task<IActionResult> OnGetAsync(int id)
     {
-        if (id is null)
-        {
-            return NotFound();
-        }
 
         var packageplan = await _packagePlanService.GetPlanById(id.Value);
         if (packageplan is null)
@@ -39,12 +35,7 @@ public class DeleteModel : PageModel
         return Page();
     }
 
-    public async Task<IActionResult> OnPostAsync(int? id)
-    {
-        if (id is null)
-        {
-            return NotFound();
-        }
+    public async Task<IActionResult> OnPostAsync(int id) {
 
         var packagePlan = await _packagePlanService.GetPlanById(id.Value);
         

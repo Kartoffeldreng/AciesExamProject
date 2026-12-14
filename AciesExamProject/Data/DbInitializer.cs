@@ -21,7 +21,7 @@ public class DbInitializer
         await context.Database.MigrateAsync();
 
         // creating roles
-        string[] roles = ["Administrator", "Lagermedarbejder"];
+        string[] roles = ["Administrator", "Lagermedarbejder", "Kunde"];
         foreach (var role in roles)
         {
             if (!await roleManager.RoleExistsAsync(role))
@@ -33,6 +33,7 @@ public class DbInitializer
         // defining standard user roles
         await EnsureUser(userManager, "admin@acies.dk", "Admin123!", "Administrator");
         await EnsureUser(userManager, "lager@acies.dk", "Lager123!", "Lagermedarbejder");
+        await EnsureUser(userManager, "kunde@acies.dk", "Kunde123!", "Kunde");
         
         // seed standard settings
         if (!await context.Settings.AnyAsync())
