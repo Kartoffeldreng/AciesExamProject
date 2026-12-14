@@ -1,7 +1,8 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using AciesExamProject.Services.Interfaces;
+using Microsoft.AspNetCore.Identity;
 
-namespace AciesExamProject.Services.Interfaces {
-    public class LoginService {
+namespace AciesExamProject.Services {
+    public class LoginService : ILoginService {
         private readonly UserManager<IdentityUser> _userManager;
         private readonly SignInManager<IdentityUser> _signInManager;
 

@@ -2,26 +2,23 @@ using System.Globalization;
 using System.Text;
 using AciesExamProject.DTOs;
 using AciesExamProject.Models;
+using AciesExamProject.Services.Interfaces;
 
 namespace AciesExamProject.Services;
 
-public class ImportService
+public class ImportService : IImportService
 {
     private readonly OrderService _orderService;
-    public ImportService(OrderService orderService)
-    {
+    public ImportService(OrderService orderService) {
         _orderService = orderService;
     }
 
-    public async Task<List<Order>> ImportFromCsv(Stream csvStream, string userId)
-    {
-        if (csvStream is null || !csvStream.CanRead)
-        {
+    public async Task<List<Order>> ImportFromCsv(Stream csvStream, string userId) {
+        if (csvStream is null || !csvStream.CanRead) {
             throw new ArgumentException("Streamen er ugyldig eller kan ikke læses", nameof(csvStream));
         }
 
-        if (string.IsNullOrWhiteSpace(userId))
-        {
+        if (string.IsNullOrWhiteSpace(userId)) {
             throw new ArgumentException("UserId skal udfyldes", nameof(userId));
         }
 
@@ -41,8 +38,7 @@ public class ImportService
         var lineNumber = 1;
         string? line;
 
-        while ((line = await reader.ReadLineAsync()) is not null)
-        {
+        while ((line = await reader.ReadLineAsync()) is not null) {
             lineNumber++;
 
             if (string.IsNullOrWhiteSpace(line))
@@ -102,14 +98,11 @@ public class ImportService
         // Konverter DTO til Order og Element entiteter
         var createdOrders = new List<Order>();
 
-        foreach (var group in rows.GroupBy(r => r.DeliveryAddress))
-        {
-            var order = new Order
-            {
+        foreach (var group in rows.GroupBy(r => r.DeliveryAddress)) {
+            var order = new Order {
                 UserId = userId,
                 CreatedDate = DateTime.UtcNow,
-                Elements = group.Select(r => new Element
-                {
+                Elements = group.Select(r => new Element {
                     Height = r.Height,
                     Width = r.Width,
                     Length = r.Length,
