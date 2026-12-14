@@ -3,14 +3,15 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 using AciesExamProject.Models;
 using AciesExamProject.Data;
+using AciesExamProject.Services;
 
 namespace AciesExamProject.Pages.SettingsPages;
 
 public class CreateModel : PageModel
 {
-    private readonly AppDbContext _context;
+    private readonly SettingsService _context;
 
-    public CreateModel(AppDbContext context)
+    public CreateModel(SettingsService context)
     {
         _context = context;
     }
@@ -23,7 +24,6 @@ public class CreateModel : PageModel
     [BindProperty]
     public SettingsViewModel Settings { get; set; } = default!;
 
-    // To protect from overposting attacks, see https://aka.ms/RazorPagesCRUD.
     public async Task<IActionResult> OnPostAsync()
     {
         if (!ModelState.IsValid)
@@ -33,8 +33,7 @@ public class CreateModel : PageModel
 
         Settings newSettings = Settings.convertToEntity(false);
 
-        _context.Settings.Add(newSettings);
-        await _context.SaveChangesAsync();
+        await _context.Create(newSettings);
 
         return RedirectToPage("./Index");
     }

@@ -1,13 +1,9 @@
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.EntityFrameworkCore;
 using AciesExamProject.Models;
-using AciesExamProject.Data;
 using AciesExamProject.Services;
-
 namespace AciesExamProject.Pages.ElementPages;
 
-public class IndexModel : PageModel{
+public class IndexModel : PageModel {
     private readonly ElementService _context;
 
     public IndexModel(ElementService context) {
