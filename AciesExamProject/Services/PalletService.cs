@@ -4,17 +4,14 @@ using Microsoft.EntityFrameworkCore;
 
 namespace AciesExamProject.Services;
 
-public class PalletService
-{
+public class PalletService : IPalletService {
     private readonly AppDbContext _context;
 
-    public PalletService(AppDbContext context)
-    {
+    public PalletService(AppDbContext context) {
         _context = context;
     }
 
-    public async Task<List<Pallet>> GetAll()
-    {
+    public async Task<List<Pallet>> GetAll() {
         return await _context.Pallets
             .AsNoTracking()
             .OrderBy(p => p.Type)
@@ -22,8 +19,7 @@ public class PalletService
             .ToListAsync();
     }
 
-    public async Task<List<Pallet>> GetActive()
-    {
+    public async Task<List<Pallet>> GetActive() {
         return await _context.Pallets
             .AsNoTracking()
             .Where(p => p.Active)
@@ -31,14 +27,12 @@ public class PalletService
             .ToListAsync();
     }
 
-    public async Task<Pallet?> GetById(int id)
-    {
+    public async Task<Pallet?> GetById(int id) {
         return await _context.Pallets
             .FirstOrDefaultAsync(p => p.Id == id);
     }
 
-    public async Task<Pallet> Create(Pallet pallet)
-    {
+    public async Task<Pallet> Create(Pallet pallet) {
         ValidatePallet(pallet);
 
         _context.Add(pallet);
@@ -46,8 +40,7 @@ public class PalletService
         return pallet;
     }
 
-    public async Task<bool> Update(Pallet pallet)
-    {
+    public async Task<bool> Update(Pallet pallet) {
         ValidatePallet(pallet);
 
         var existing = await _context.Pallets.FirstOrDefaultAsync(p => p.Id == pallet.Id);
@@ -70,13 +63,11 @@ public class PalletService
         return true;
     }
 
-    public async Task<bool> Delete(int id)
-    {
+    public async Task<bool> Delete(int id) {
         var existingPallet = await _context.Pallets
             .FirstOrDefaultAsync(p => p.Id == id);
         
-        if (existingPallet is null)
-        {
+        if (existingPallet is null) {
             return false;
         }
 
@@ -84,8 +75,7 @@ public class PalletService
         var hasElements = await _context.Elements
             .AnyAsync(e => e.PalletId == id);
 
-        if (isAssignedToPallet || hasElements)
-        {
+        if (isAssignedToPallet || hasElements) {
             return false;
         }
 
@@ -94,20 +84,17 @@ public class PalletService
         return true;
     }
 
-    private static void ValidatePallet(Pallet pallet)
-    {
+    private static void ValidatePallet(Pallet pallet) {
         // Håndterer om en pallet eksisterer
         ArgumentNullException.ThrowIfNull(pallet); 
 
         // Sikrer at typen på pallen skal udfyldes
-        if (string.IsNullOrWhiteSpace(pallet.Type))
-        {
+        if (string.IsNullOrWhiteSpace(pallet.Type)) {
             throw new ArgumentException("Type skal udfyldes.", nameof(pallet));
         }
 
         // Tjekker grænseværdier
-        if (pallet.Length < 0 || pallet.Width < 0 || pallet.Height < 0 || pallet.Weight < 0 || pallet.MaxWeight < 0 || pallet.MaxHeight < 0 || pallet.ExcessLength < 0 || pallet.SpaceBuffer < 0)
-        {
+        if (pallet.Length < 0 || pallet.Width < 0 || pallet.Height < 0 || pallet.Weight < 0 || pallet.MaxWeight < 0 || pallet.MaxHeight < 0 || pallet.ExcessLength < 0 || pallet.SpaceBuffer < 0) {
             throw new ArgumentException("Mål og maksimal belastning må ikke være negative", nameof(pallet));
         }
     }
