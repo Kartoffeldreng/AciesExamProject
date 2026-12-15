@@ -66,7 +66,7 @@ public class PackagePlanService : IPackagePlanService {
         if (settings is null) {
             throw new InvalidOperationException("Der blev ikke fundet nogen indstillinger.");
         }
-
+    
         var plan = _optimizationAlgorithm.CalculatePackagePlan(orders, activePallets, settings);
 
         _context.Add(plan);
