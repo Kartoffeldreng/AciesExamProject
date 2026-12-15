@@ -10,6 +10,7 @@ namespace AciesExamProjects.Tests.ServicesTest {
     public class ElementServiceTest {
 
         private AppDbContext CreateContext() {
+            // Guid.NewGuid.ToString genererer et unikt id som tekst
             var options = new DbContextOptionsBuilder<AppDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options;
 
             return new AppDbContext(options);
@@ -23,7 +24,7 @@ namespace AciesExamProjects.Tests.ServicesTest {
 
             var order = new Order() {
                 UserId = "test-user",
-                Elements = new List<Element>()
+                
             };
 
             context.Orders.Add(order);
