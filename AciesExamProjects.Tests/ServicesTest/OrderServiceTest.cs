@@ -2,7 +2,6 @@
 using AciesExamProject.Models;
 using AciesExamProject.Services;
 using Moq;
-using Xunit;
 
 namespace AciesExamProject.Tests.ServicesTest;
 
