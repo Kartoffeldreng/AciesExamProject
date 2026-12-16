@@ -1,9 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.EntityFrameworkCore;
 using AciesExamProject.Models;
-using AciesExamProject.Data;
-using AciesExamProject.Services;
 using AciesExamProject.Services.Interfaces;
 
 namespace AciesExamProject.Pages.PackagePlanPages;
