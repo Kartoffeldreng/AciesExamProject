@@ -2,55 +2,47 @@
 using AciesExamProject.Models;
 using AciesExamProject.Services.Interfaces;
 using Moq;
-using System.Timers;
 using Xunit;
 
 namespace AciesExamProjects.Tests.ServicesTest;
 
 public class ImportServiceMockTest {
     [Fact]
-    public async Task ImportFromCsv_ReturnsOrders() {
+    public async Task ImportFromCsv_ReturnsOrder() {
         // Arrange
         var mockService = new Mock<IImportService>();
 
         var userId = "test-user";
 
-        var orders = new List<Order>
-        {
-            new Order
-            {
-                Id = 1,
-                UserId = userId
-            },
-            new Order
-            {
-                Id = 2,
-                UserId = userId
-            }
+        var expectedOrder = new Order {
+            Id = 1,
+            UserId = userId
         };
 
-        using var csvStream = new MemoryStream();
+        var csvStream = new MemoryStream();
 
         mockService
-            .Setup(s => s.ImportFromCsv(
+            .Setup(s => s.ImportFromCsv (
                 It.IsAny<Stream>(),
                 userId))
-            .ReturnsAsync(orders);
+            .ReturnsAsync(expectedOrder);
 
         // Act
-        var result = await mockService.Object.ImportFromCsv(
+        var result = await mockService.Object.ImportFromCsv (
             csvStream,
             userId);
 
         // Assert
         Assert.NotNull(result);
-        Assert.Equal(2, result.Count);
-        Assert.All(result, order => Assert.Equal(userId, order.UserId));
+        Assert.Equal(1, result.Id);
+        Assert.Equal(userId, result.UserId);
 
-        mockService.Verify(
-            s => s.ImportFromCsv(
+        mockService.Verify (
+            s => s.ImportFromCsv (
                 It.IsAny<Stream>(),
                 userId),
             Times.Once);
+
+        csvStream.Dispose();
     }
 }
