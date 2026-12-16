@@ -1,12 +1,38 @@
 ﻿
 using AciesExamProject.Models;
 using AciesExamProject.Services;
+using AciesExamProject.Data;
+using Microsoft.EntityFrameworkCore;
 using Moq;
 using Xunit;
 
 namespace AciesExamProject.Tests.ServicesTest;
 
 public class PalletServiceMockTest {
+    [Fact]
+    public async Task GetAll_ExcludesPalletsAssignedToPackagePlans() {
+        var options = new DbContextOptionsBuilder<AppDbContext>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString())
+            .Options;
+
+        await using var context = new AppDbContext(options);
+        context.Pallets.AddRange(
+            new Pallet { Type = "Template", Active = true },
+            new Pallet { Type = "Inactive template", Active = false },
+            new Pallet { Type = "Generated", Active = true, PackagePlanId = 12 });
+        await context.SaveChangesAsync();
+
+        var service = new PalletService(context);
+
+        var allPallets = await service.GetAll();
+        var activePallets = await service.GetActive();
+
+        Assert.Equal(2, allPallets.Count);
+        Assert.All(allPallets, pallet => Assert.Null(pallet.PackagePlanId));
+        var activePallet = Assert.Single(activePallets);
+        Assert.Equal("Template", activePallet.Type);
+    }
+
     [Fact]
     public async Task GetAll() {
         // Arrange

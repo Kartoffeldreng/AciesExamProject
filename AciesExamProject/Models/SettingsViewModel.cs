@@ -17,22 +17,22 @@ namespace AciesExamProject.Models {
 
         [Display(Name = "Maks. vægt for rotering(kg)")]
         [Required(ErrorMessage = "Mangler maks. vægt for rotering")]
-        [Range(0.1, 10000, ErrorMessage = "Maks. vægt for rotering skal være mellem 0,1 og 10.000")]
+        [Range(0, 10000, ErrorMessage = "Maks. vægt for rotering skal være mellem 0 og 10.000")]
         public double MaxRotatableWeight { get; set; }
 
         [Display(Name = "Maks. stable højde(cm)")]
         [Required(ErrorMessage = "Mangler maks. stable højde")]
-        [Range(1, 100000, ErrorMessage = "Maks. stable højde skal være mellem 1 og 100.000")]
+        [Range(0, 100000, ErrorMessage = "Maks. stable højde skal være mellem 0 og 100.000")]
         public double MaxStackingHeight { get; set; }
 
         [Display(Name = "Endestykkeplade længde (cm)")]
         [Required(ErrorMessage = "Mangler endestykkeplade")]
-        [Range(1, 1000, ErrorMessage = "endestykkepladen skal være mellem 1 og 1.000")]
+        [Range(0, 1000, ErrorMessage = "endestykkepladen skal være mellem 0 og 1.000")]
         public double EndPlateAddition { get; set; }
 
         [Display(Name = "Maks. vægt for stabelbart element(kg)")]
         [Required(ErrorMessage = "Mangler maks. vægt for stabelbart element")]
-        [Range(1, 100000, ErrorMessage = "maks. vægt for stabelbart element skal være mellem 1 og 100.000")]
+        [Range(0, 100000, ErrorMessage = "maks. vægt for stabelbart element skal være mellem 0 og 100.000")]
         public double MaxElementStackingWeight { get; set; }
 
         //Foreign keys

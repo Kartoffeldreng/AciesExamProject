@@ -14,6 +14,7 @@ public class PalletService : IPalletService {
     public async Task<List<Pallet>> GetAll() {
         return await _context.Pallets
             .AsNoTracking()
+            .Where(p => !p.PackagePlanId.HasValue)
             .OrderBy(p => p.Type)
             .ThenBy(p => p.Id)
             .ToListAsync();
@@ -22,7 +23,7 @@ public class PalletService : IPalletService {
     public async Task<List<Pallet>> GetActive() {
         return await _context.Pallets
             .AsNoTracking()
-            .Where(p => p.Active)
+            .Where(p => p.Active && !p.PackagePlanId.HasValue)
             .OrderBy(p => p.Id)
             .ToListAsync();
     }
@@ -45,6 +46,7 @@ public class PalletService : IPalletService {
 
         var existing = await _context.Pallets.FirstOrDefaultAsync(p => p.Id == pallet.Id);
         if (existing is null) return false;
+        if (existing.PackagePlanId.HasValue) return false;
         
         existing.Type = pallet.Type;
         existing.Length = pallet.Length;
@@ -57,8 +59,6 @@ public class PalletService : IPalletService {
         existing.SpecialPallet = pallet.SpecialPallet;
         existing.SpaceBuffer = pallet.SpaceBuffer;
         existing.Active = pallet.Active;
-        existing.PackagePlanId = pallet.PackagePlanId;
-
         await _context.SaveChangesAsync();
         return true;
     }

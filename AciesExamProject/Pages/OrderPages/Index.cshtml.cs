@@ -52,7 +52,7 @@ public class IndexModel : PageModel
         {
             await using var stream = CsvFile.OpenReadStream();
             var importedOrder = await _importService.ImportFromCsv(stream, userId);
-            return RedirectToPage("./Details", new { id = importedOrder.Id });
+            return RedirectToPage("/PackagePlanPages/Wizard", new { orderId = importedOrder.Id });
         }
         catch (Exception exception) when (
             exception is ArgumentException or FormatException or InvalidDataException)

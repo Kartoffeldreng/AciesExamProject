@@ -72,11 +72,11 @@ public class PackagePlanServiceMockTest {
         );
 
         var mock = new Mock<IPackagePlanService>();
-        mock.Setup(s => s.GenerateAndSavePlan(orderIds, null))
+        mock.Setup(s => s.GenerateAndSavePlan(orderIds, It.IsAny<Settings>()))
             .ReturnsAsync(planResult);
 
         // Act
-        var result = await mock.Object.GenerateAndSavePlan(orderIds);
+        var result = await mock.Object.GenerateAndSavePlan(orderIds, new Settings());
 
         // Assert
         Assert.NotNull(result);
