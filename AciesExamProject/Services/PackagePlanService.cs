@@ -10,19 +10,16 @@ public class PackagePlanService : IPackagePlanService {
     private readonly AppDbContext _context;
     private readonly IOrderService _orderService;
     private readonly IPalletService _palletService;
-    private readonly ISettingsService _settingsService;
     private readonly IOptimizationAlgorithmService _optimizationAlgorithm;
 
     public PackagePlanService(
         AppDbContext context,
         IOrderService orderService,
         IPalletService palletService,
-        ISettingsService settingsService,
         IOptimizationAlgorithmService optimizationAlgorithm) {
         _context = context;
         _orderService = orderService;
         _palletService = palletService;
-        _settingsService = settingsService;
         _optimizationAlgorithm = optimizationAlgorithm;
     }
     
@@ -42,10 +39,12 @@ public class PackagePlanService : IPackagePlanService {
             .FirstOrDefaultAsync(p => p.Id == planId);
     }
     
-    public async Task<PackingPlanResultDto> GenerateAndSavePlan(List<int> orderIds, int? settingsId = null) {
+    public async Task<PackingPlanResultDto> GenerateAndSavePlan(List<int> orderIds, Settings settings) {
         if (orderIds is null || orderIds.Count == 0) {
             throw new ArgumentException("Der skal være mindst en ordre.", nameof(orderIds));
         }
+
+        ValidateSettings(settings);
 
         var orders = new List<Order>();
         foreach (var orderId in orderIds.Distinct()) {
@@ -64,14 +63,6 @@ public class PackagePlanService : IPackagePlanService {
 
         var activePallets = await _palletService.GetActive();
 
-        Settings? settings = settingsId.HasValue
-            ? await _settingsService.GetById(settingsId.Value)
-            : (await _settingsService.GetAll()).FirstOrDefault();
-
-        if (settings is null) {
-            throw new InvalidOperationException("Der blev ikke fundet nogen indstillinger.");
-        }
-    
         await using var transaction = await _context.Database.BeginTransactionAsync();
 
         var plan = _optimizationAlgorithm.CalculatePackagePlan(orders, activePallets, settings);
@@ -86,6 +77,24 @@ public class PackagePlanService : IPackagePlanService {
         await transaction.CommitAsync();
 
         return MapToResultDto(plan, orders.Select(o => o.Id).ToList());
+    }
+
+    private static void ValidateSettings(Settings settings)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+
+        if (settings.MaxLayers <= 0 || settings.MaxSpaces <= 0)
+        {
+            throw new ArgumentException("Maks. lag og maks. pladser skal være større end 0.", nameof(settings));
+        }
+
+        if (settings.MaxRotatableWeight < 0 ||
+            settings.MaxStackingHeight < 0 ||
+            settings.EndPlateAddition < 0 ||
+            settings.MaxElementStackingWeight < 0)
+        {
+            throw new ArgumentException("Vægtgrænser, stablehøjde og endestykkeplade må ikke være negative.", nameof(settings));
+        }
     }
     
     // Bruges til at vise detaljer side

@@ -9,7 +9,8 @@
 
 <ol class="list-group list-group-horizontal mb-4">
     <li class="list-group-item flex-fill @(Model.Step == 1 ? "active" : "")">1. Vælg ordrer</li>
-    <li class="list-group-item flex-fill @(Model.Step == 2 ? "active" : "")">2. Gennemgå og beregn</li>
+    <li class="list-group-item flex-fill @(Model.Step == 2 ? "active" : "")">2. Indstillinger</li>
+    <li class="list-group-item flex-fill @(Model.Step == 3 ? "active" : "")">3. Gennemgå og beregn</li>
 </ol>
 
 <div asp-validation-summary="ModelOnly" class="text-danger"></div>
@@ -17,32 +18,30 @@
 @if (Model.Step == 1)
 {
     <h2>Vælg ordrer til pakning</h2>
-    <p>Vælg en eller flere ordrer. Ordrer, der allerede er pakket, vises ikke.</p>
+    <p>Importer først ordren, eller vælg en eller flere eksisterende ordrer. Pakkede ordrer vises ikke.</p>
 
-    @if (Model.SettingsOptions.Count == 0 || Model.ActivePallets.Count == 0)
+    @if (Model.ActivePallets.Count == 0)
     {
         <div class="alert alert-warning">
-            <strong>Før du kan beregne en plan:</strong>
-            @if (Model.SettingsOptions.Count == 0)
-            {
-                <span>Opret pakkeindstillinger via <a asp-page="/SettingsPages/Index">Indstillinger</a>.</span>
-            }
-            @if (Model.ActivePallets.Count == 0)
-            {
-                <span>Aktivér mindst én palle via <a asp-page="/PalletPages/Index">Paller</a>.</span>
-            }
+            Aktivér mindst én palle via <a asp-page="/PalletPages/Index">Paller</a>, før du beregner en pakkeplan.
         </div>
     }
 
     @if (Model.AvailableOrders.Count == 0)
     {
         <div class="alert alert-info">
-            Der er ingen ordrer klar til pakning. Opret eller importer en ordre først.
+            Der er ingen ordrer klar til pakning. <a asp-page="/OrderPages/Index">Importer eller opret en ordre først</a>.
         </div>
     }
     else
     {
         <form method="post" asp-page-handler="Continue">
+            <input type="hidden" name="PlanSettings.MaxLayers" value="@Model.PlanSettings.MaxLayers" />
+            <input type="hidden" name="PlanSettings.MaxSpaces" value="@Model.PlanSettings.MaxSpaces" />
+            <input type="hidden" name="PlanSettings.MaxRotatableWeight" value="@Model.PlanSettings.MaxRotatableWeight" />
+            <input type="hidden" name="PlanSettings.MaxStackingHeight" value="@Model.PlanSettings.MaxStackingHeight" />
+            <input type="hidden" name="PlanSettings.EndPlateAddition" value="@Model.PlanSettings.EndPlateAddition" />
+            <input type="hidden" name="PlanSettings.MaxElementStackingWeight" value="@Model.PlanSettings.MaxElementStackingWeight" />
             <div class="list-group mb-3">
                 @foreach (var order in Model.AvailableOrders)
                 {
@@ -69,17 +68,90 @@
             <span asp-validation-for="OrderIds" class="text-danger"></span>
             <button type="submit"
                     class="btn btn-primary"
-                    disabled="@(Model.SettingsOptions.Count == 0 || Model.ActivePallets.Count == 0)">
-                Videre: gennemgå pakningen
+                    disabled="@(Model.ActivePallets.Count == 0)">
+                Videre: vælg indstillinger
             </button>
             <a asp-page="/OrderPages/Index" class="btn btn-outline-secondary">Annuller</a>
         </form>
     }
 }
+else if (Model.Step == 2)
+{
+    <h2>Vælg pakkeindstillinger</h2>
+    <p>Udfyld de indstillinger, algoritmen skal bruge. De gemmes som en del af den nye pakkeplan.</p>
+
+    <div class="alert alert-light border">
+        <strong>Ordre(r):</strong>
+        @foreach (var order in Model.SelectedOrders)
+        {
+            <span class="badge text-bg-secondary me-1">#@order.Id (@order.Elements.Count elementer)</span>
+        }
+    </div>
+
+    <form method="post" asp-page-handler="Review">
+        @foreach (var order in Model.SelectedOrders)
+        {
+            <input type="hidden" name="OrderIds" value="@order.Id" />
+        }
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label asp-for="PlanSettings.MaxLayers" class="form-label"></label>
+                <input asp-for="PlanSettings.MaxLayers" class="form-control" />
+                <span asp-validation-for="PlanSettings.MaxLayers" class="text-danger"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="PlanSettings.MaxSpaces" class="form-label"></label>
+                <input asp-for="PlanSettings.MaxSpaces" class="form-control" />
+                <span asp-validation-for="PlanSettings.MaxSpaces" class="text-danger"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="PlanSettings.MaxRotatableWeight" class="form-label"></label>
+                <input asp-for="PlanSettings.MaxRotatableWeight" class="form-control" />
+                <span asp-validation-for="PlanSettings.MaxRotatableWeight" class="text-danger"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="PlanSettings.MaxStackingHeight" class="form-label"></label>
+                <input asp-for="PlanSettings.MaxStackingHeight" class="form-control" />
+                <span asp-validation-for="PlanSettings.MaxStackingHeight" class="text-danger"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="PlanSettings.EndPlateAddition" class="form-label"></label>
+                <input asp-for="PlanSettings.EndPlateAddition" class="form-control" />
+                <span asp-validation-for="PlanSettings.EndPlateAddition" class="text-danger"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="PlanSettings.MaxElementStackingWeight" class="form-label"></label>
+                <input asp-for="PlanSettings.MaxElementStackingWeight" class="form-control" />
+                <span asp-validation-for="PlanSettings.MaxElementStackingWeight" class="text-danger"></span>
+            </div>
+        </div>
+
+        <p class="form-text mt-3">
+            Aktive paller: @string.Join(", ", Model.ActivePallets.Select(pallet => pallet.Type).Distinct())
+            (@Model.ActivePallets.Count paller)
+        </p>
+
+        <button type="submit" class="btn btn-primary mt-2">Videre: gennemgå beregningen</button>
+    </form>
+
+    <form method="post" asp-page-handler="Back" class="d-inline">
+        @foreach (var order in Model.SelectedOrders)
+        {
+            <input type="hidden" name="OrderIds" value="@order.Id" />
+        }
+        <input type="hidden" asp-for="PlanSettings.MaxLayers" />
+        <input type="hidden" asp-for="PlanSettings.MaxSpaces" />
+        <input type="hidden" asp-for="PlanSettings.MaxRotatableWeight" />
+        <input type="hidden" asp-for="PlanSettings.MaxStackingHeight" />
+        <input type="hidden" asp-for="PlanSettings.EndPlateAddition" />
+        <input type="hidden" asp-for="PlanSettings.MaxElementStackingWeight" />
+        <button type="submit" class="btn btn-outline-secondary mt-2">Tilbage: vælg ordrer</button>
+    </form>
+}
 else
 {
     <h2>Gennemgå pakkeplanen</h2>
-    <p>Kontrollér de valgte ordrer og vælg de indstillinger, algoritmen skal bruge.</p>
+    <p>Kontrollér de valgte ordrer og indstillinger, før du starter beregningen.</p>
 
     <div class="card mb-3">
         <div class="card-header">Valgte ordrer</div>
@@ -92,49 +164,59 @@ else
                 </li>
             }
         </ul>
-        <div class="card-footer">
-            I alt @Model.SelectedOrders.Sum(order => order.Elements.Count) elementer
-        </div>
+        <div class="card-footer">I alt @Model.SelectedOrders.Sum(order => order.Elements.Count) elementer</div>
     </div>
 
     <div class="card mb-3">
-        <div class="card-header">Beregningen bruger</div>
-        <div class="card-body">
-            <form id="generate-plan-form" method="post" asp-page-handler="Generate">
-                @foreach (var order in Model.SelectedOrders)
-                {
-                    <input type="hidden" name="OrderIds" value="@order.Id" />
-                }
-                <label for="SettingsId" class="form-label">Pakkeindstillinger</label>
-                <select id="SettingsId" name="SettingsId" class="form-select">
-                    @foreach (var settings in Model.SettingsOptions)
-                    {
-                        <option value="@settings.Id" selected="@(Model.SettingsId == settings.Id ? "selected" : null)">
-                            Indstillinger #@settings.Id — @settings.MaxSpaces pladser, @settings.MaxLayers lag
-                        </option>
-                    }
-                </select>
-                <span asp-validation-for="SettingsId" class="text-danger"></span>
-            </form>
-            <p class="form-text mt-3">
-                Aktive paller: @string.Join(", ", Model.ActivePallets.Select(pallet => pallet.Type).Distinct())
-                (@Model.ActivePallets.Count paller)
-            </p>
-            <p class="form-text mb-0">
-                Algoritmen fordeler elementerne efter mål, vægt, palletype og reglerne for specialelementer.
-            </p>
-        </div>
+        <div class="card-header">Indstillinger til beregningen</div>
+        <dl class="card-body row mb-0">
+            <dt class="col-sm-6">Maks. lag</dt>
+            <dd class="col-sm-6">@Model.PlanSettings.MaxLayers</dd>
+            <dt class="col-sm-6">Maks. pladser</dt>
+            <dd class="col-sm-6">@Model.PlanSettings.MaxSpaces</dd>
+            <dt class="col-sm-6">Maks. vægt for rotering</dt>
+            <dd class="col-sm-6">@Model.PlanSettings.MaxRotatableWeight kg</dd>
+            <dt class="col-sm-6">Maks. stablehøjde</dt>
+            <dd class="col-sm-6">@Model.PlanSettings.MaxStackingHeight cm</dd>
+            <dt class="col-sm-6">Endestykkeplade</dt>
+            <dd class="col-sm-6">@Model.PlanSettings.EndPlateAddition cm</dd>
+            <dt class="col-sm-6">Maks. vægt for stabelbart element</dt>
+            <dd class="col-sm-6">@Model.PlanSettings.MaxElementStackingWeight kg</dd>
+        </dl>
     </div>
 
-    <form method="post" asp-page-handler="Back" class="d-inline">
+    <p class="form-text">
+        Aktive paller: @string.Join(", ", Model.ActivePallets.Select(pallet => pallet.Type).Distinct())
+        (@Model.ActivePallets.Count paller)
+    </p>
+    <p class="form-text">
+        Algoritmen fordeler elementerne efter mål, vægt, palletype og reglerne for specialelementer.
+    </p>
+
+    <form method="post" asp-page-handler="Generate" class="d-inline">
         @foreach (var order in Model.SelectedOrders)
         {
             <input type="hidden" name="OrderIds" value="@order.Id" />
         }
-        <input type="hidden" name="SettingsId" value="@Model.SettingsId" />
-        <button type="submit" class="btn btn-outline-secondary">Tilbage: vælg ordrer</button>
+        <input type="hidden" asp-for="PlanSettings.MaxLayers" />
+        <input type="hidden" asp-for="PlanSettings.MaxSpaces" />
+        <input type="hidden" asp-for="PlanSettings.MaxRotatableWeight" />
+        <input type="hidden" asp-for="PlanSettings.MaxStackingHeight" />
+        <input type="hidden" asp-for="PlanSettings.EndPlateAddition" />
+        <input type="hidden" asp-for="PlanSettings.MaxElementStackingWeight" />
+        <button type="submit" class="btn btn-success">Beregn og opret pakkeplan</button>
     </form>
-    <button type="submit" form="generate-plan-form" class="btn btn-success">
-        Beregn og opret pakkeplan
-    </button>
+    <form method="post" asp-page-handler="BackToSettings" class="d-inline">
+        @foreach (var order in Model.SelectedOrders)
+        {
+            <input type="hidden" name="OrderIds" value="@order.Id" />
+        }
+        <input type="hidden" asp-for="PlanSettings.MaxLayers" />
+        <input type="hidden" asp-for="PlanSettings.MaxSpaces" />
+        <input type="hidden" asp-for="PlanSettings.MaxRotatableWeight" />
+        <input type="hidden" asp-for="PlanSettings.MaxStackingHeight" />
+        <input type="hidden" asp-for="PlanSettings.EndPlateAddition" />
+        <input type="hidden" asp-for="PlanSettings.MaxElementStackingWeight" />
+        <button type="submit" class="btn btn-outline-secondary">Tilbage: rediger indstillinger</button>
+    </form>
 }

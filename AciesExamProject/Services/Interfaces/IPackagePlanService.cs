@@ -10,7 +10,7 @@ public interface IPackagePlanService {
 
     Task<PackingPlanResultDto> GenerateAndSavePlan(
         List<int> orderIds,
-        int? settingsId = null);
+        Settings settings);
 
     Task<PackingPlanResultDto?> GetPlanResult(int planId);
 

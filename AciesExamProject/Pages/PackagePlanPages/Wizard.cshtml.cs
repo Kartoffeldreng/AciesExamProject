@@ -29,7 +29,15 @@ public class WizardModel : PageModel
     public List<int> OrderIds { get; set; } = [];
 
     [BindProperty]
-    public int? SettingsId { get; set; }
+    public SettingsViewModel PlanSettings { get; set; } = new()
+    {
+        MaxLayers = 2,
+        MaxSpaces = 5,
+        MaxRotatableWeight = 100,
+        MaxStackingHeight = 0,
+        EndPlateAddition = 30,
+        MaxElementStackingWeight = 40
+    };
 
     public IList<Order> AvailableOrders { get; private set; } = [];
     public IList<Order> SelectedOrders { get; private set; } = [];
@@ -45,11 +53,17 @@ public class WizardModel : PageModel
         }
 
         await LoadDataAsync();
+        SetDefaultSettings();
 
         if (orderId.HasValue && SelectedOrders.Count == 0)
         {
+            Step = 1;
             ModelState.AddModelError(string.Empty,
                 "Ordren er allerede pakket eller har ingen elementer. Vælg en anden ordre.");
+        }
+        else if (orderId.HasValue)
+        {
+            Step = 2;
         }
     }
 
@@ -68,11 +82,6 @@ public class WizardModel : PageModel
                 "En eller flere valgte ordrer er ikke længere tilgængelige til pakning.");
         }
 
-        if (SettingsOptions.Count == 0)
-        {
-            ModelState.AddModelError(string.Empty, "Opret først pakkeindstillinger, før du fortsætter.");
-        }
-
         if (ActivePallets.Count == 0)
         {
             ModelState.AddModelError(string.Empty, "Aktivér mindst én palle, før du fortsætter.");
@@ -83,8 +92,32 @@ public class WizardModel : PageModel
             return Page();
         }
 
-        SettingsId ??= SettingsOptions[0].Id;
         Step = 2;
+        return Page();
+    }
+
+    public async Task<IActionResult> OnPostReviewAsync()
+    {
+        OrderIds = OrderIds.Distinct().ToList();
+        await LoadDataAsync();
+        Step = 2;
+
+        if (OrderIds.Count == 0 || SelectedOrders.Count != OrderIds.Count)
+        {
+            ModelState.AddModelError(string.Empty, "De valgte ordrer er ikke længere tilgængelige. Gå tilbage og vælg ordrer igen.");
+        }
+
+        if (ActivePallets.Count == 0)
+        {
+            ModelState.AddModelError(string.Empty, "Aktivér mindst én palle, før du fortsætter.");
+        }
+
+        if (!TryValidateModel(PlanSettings, nameof(PlanSettings)) || !ModelState.IsValid)
+        {
+            return Page();
+        }
+
+        Step = 3;
         return Page();
     }
 
@@ -96,11 +129,19 @@ public class WizardModel : PageModel
         return Page();
     }
 
-    public async Task<IActionResult> OnPostGenerateAsync()
+    public async Task<IActionResult> OnPostBackToSettingsAsync()
     {
         OrderIds = OrderIds.Distinct().ToList();
         await LoadDataAsync();
         Step = 2;
+        return Page();
+    }
+
+    public async Task<IActionResult> OnPostGenerateAsync()
+    {
+        OrderIds = OrderIds.Distinct().ToList();
+        await LoadDataAsync();
+        Step = 3;
 
         if (OrderIds.Count == 0 || SelectedOrders.Count != OrderIds.Count)
         {
@@ -109,15 +150,14 @@ public class WizardModel : PageModel
             return Page();
         }
 
-        if (SettingsId is null || SettingsOptions.All(settings => settings.Id != SettingsId.Value))
-        {
-            ModelState.AddModelError(nameof(SettingsId), "Vælg et gyldigt sæt pakkeindstillinger.");
+        if (!TryValidateModel(PlanSettings, nameof(PlanSettings)) || !ModelState.IsValid)
             return Page();
-        }
 
         try
         {
-            var result = await _packagePlanService.GenerateAndSavePlan(OrderIds, SettingsId);
+            var result = await _packagePlanService.GenerateAndSavePlan(
+                OrderIds,
+                PlanSettings.convertToEntity(false));
             return RedirectToPage("./Details", new { id = result.PackagePlanId });
         }
         catch (Exception exception) when (
@@ -140,7 +180,30 @@ public class WizardModel : PageModel
         SelectedOrders = AvailableOrders
             .Where(order => OrderIds.Contains(order.Id))
             .ToList();
-        SettingsOptions = await _settingsService.GetAll();
+        SettingsOptions = (await _settingsService.GetAll())
+            .Where(settings => !settings.PackagePlanId.HasValue)
+            .ToList();
         ActivePallets = await _palletService.GetActive();
     }
+
+    private void SetDefaultSettings()
+    {
+        if (SettingsOptions.Count == 0)
+        {
+            PlanSettings = new SettingsViewModel
+            {
+                MaxLayers = 2,
+                MaxSpaces = 5,
+                MaxRotatableWeight = 100,
+                MaxStackingHeight = 0,
+                EndPlateAddition = 30,
+                MaxElementStackingWeight = 40
+            };
+            return;
+        }
+
+        var defaults = SettingsOptions[0];
+        PlanSettings = defaults.convertToViewModel(false);
+    }
+
 }
