@@ -187,6 +187,16 @@
             </table>
         </div>
     }
-    <a asp-page="./Edit" asp-route-id="@Model.Order.Id">Rediger</a> |
-    <a asp-page="./Index">Tilbage til liste</a>
+    <div>
+        <a asp-page="./Edit"
+           asp-route-id="@Model.Order.Id"
+           class="btn btn-primary btn-sm">
+            <i class="bi bi-pencil"></i> Rediger
+        </a>
+
+        <a asp-page="./Index"
+           class="btn btn-primary btn-sm">
+            <i class="bi bi-arrow-left"></i> Tilbage til liste
+        </a>
+    </div>
 </div>

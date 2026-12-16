@@ -7,9 +7,9 @@
 
 <h1>Ordre Oversigt</h1>
 
-<p>
-    <a asp-page="Create">Opret ny ordre</a>
-</p>
+<div class="form-group">
+    <input type="submit" value="Opret Ordre" class="btn btn-success btn-sm" />
+</div>
 <form method="post" asp-page-handler="Import" enctype="multipart/form-data" class="mb-3">
     <div asp-validation-summary="ModelOnly" class="text-danger"></div>
     <label for="csvFile" class="form-label">Importer ordre fra CSV</label>
@@ -54,11 +54,25 @@
             <td>
                 @Html.DisplayFor(model => item.PackagePlanId)
             </td>
-            <td>
-                <a asp-page="./Edit" asp-route-id="@item.Id">Rediger</a> |
-                <a asp-page="./Details" asp-route-id="@item.Id">Detaljer</a> |
-                <a asp-page="./Delete" asp-route-id="@item.Id">Slet</a>
-            </td>
+                <td>
+                    <a asp-page="./Edit"
+                       asp-route-id="@item.Id"
+                       class="btn btn-primary btn-sm">
+                        <i class="bi bi-pencil"></i> Rediger
+                    </a>
+
+                    <a asp-page="./Details"
+                       asp-route-id="@item.Id"
+                       class="btn btn-secondary btn-sm">
+                        <i class="bi bi-info-circle"></i> Detaljer
+                    </a>
+
+                    <a asp-page="./Delete"
+                       asp-route-id="@item.Id"
+                       class="btn btn-danger btn-sm">
+                        <i class="bi bi-trash"></i> Slet
+                    </a>
+                </td>
         </tr>
 }
     </tbody>

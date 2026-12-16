@@ -86,7 +86,11 @@
     </dl>
     <form method="post">
         <input type="hidden" asp-for="Pallet.Id" />
-        <input type="submit" value="Slet" class="btn btn-danger" /> |
-        <a asp-page="./Index">Tilbage til liste</a>
+
+        <input type="submit" value="Slet" class="btn btn-danger btn-sm" />
+
+        <a asp-page="./Index" class="btn btn-primary btn-sm">
+            <i class="bi bi-arrow-left"></i> Tilbage til liste
+        </a>
     </form>
 </div>
