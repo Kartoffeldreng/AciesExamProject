@@ -39,7 +39,14 @@ public class EditModel : PageModel
             return Page();
         }
 
+        var existingOrder = await _context.GetById(Order.Id);
+        if (existingOrder is null)
+        {
+            return NotFound();
+        }
+
         Order order = Order.convertToEntity(true);
+        order.Elements = existingOrder.Elements;
 
         bool success = await _context.Update(order);
 

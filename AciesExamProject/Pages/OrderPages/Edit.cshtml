@@ -35,6 +35,21 @@
                 <span asp-validation-for="Order.PackagePlanId" class="text-danger"></span>
             </div>
             <div class="form-group">
+                <label asp-for="Order.StreetAddress" class="control-label"></label>
+                <input asp-for="Order.StreetAddress" class="form-control" />
+                <span asp-validation-for="Order.StreetAddress" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Order.PostalCode" class="control-label"></label>
+                <input asp-for="Order.PostalCode" class="form-control" />
+                <span asp-validation-for="Order.PostalCode" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Order.CityName" class="control-label"></label>
+                <input asp-for="Order.CityName" class="form-control" />
+                <span asp-validation-for="Order.CityName" class="text-danger"></span>
+            </div>
+            <div class="form-group">
                 <input type="submit" value="Gem" class="btn btn-primary" />
             </div>
         </form>

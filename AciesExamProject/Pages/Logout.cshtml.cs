@@ -1,13 +1,13 @@
-using AciesExamProject.Services;
+using AciesExamProject.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace AciesExamProject.Pages;
 
 public class LogoutModel : PageModel {
-    private readonly LoginService _loginService;
+    private readonly ILoginService _loginService;
 
-    public LogoutModel(LoginService loginService) {
+    public LogoutModel(ILoginService loginService) {
         _loginService = loginService;
     }
 

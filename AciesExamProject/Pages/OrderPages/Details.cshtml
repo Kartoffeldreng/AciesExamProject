@@ -7,6 +7,8 @@
 
 <h1>Detaljer</h1>
 
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
 <div>
     <h4>Ordrer</h4>
     <hr />
@@ -35,9 +37,156 @@
         <dd class = "col-sm-10">
             @Html.DisplayFor(model => model.Order.PackagePlanId)
         </dd>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.Order.StreetAddress)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.Order.StreetAddress)
+        </dd>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.Order.PostalCode)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.Order.PostalCode)
+        </dd>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.Order.CityName)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.Order.CityName)
+        </dd>
     </dl>
 </div>
 <div>
+    @if (Model.Order.PackagePlanId.HasValue)
+    {
+        <a class="btn btn-outline-primary"
+           asp-page="/PackagePlanPages/Details"
+           asp-route-id="@Model.Order.PackagePlanId">
+            Se pakkeplan #@Model.Order.PackagePlanId
+        </a>
+    }
+    else if (Model.Elements.Count > 0)
+    {
+        <a class="btn btn-primary"
+           asp-page="/PackagePlanPages/Wizard"
+           asp-route-orderId="@Model.Order.Id">
+            Opret pakkeplan ud fra ordren
+        </a>
+        <p class="form-text text-muted mt-2">
+            Algoritmen fordeler @Model.Elements.Count @(Model.Elements.Count == 1 ? "element" : "elementer")
+            på aktive paller med de aktuelle standardindstillinger.
+        </p>
+    }
+    else
+    {
+        <p class="text-muted">Ordren har ingen elementer og kan derfor ikke pakkes endnu.</p>
+    }
+    <hr />
+    <h4>Elementer i ordren</h4>
+    @if (!Model.Order.Completed && !Model.Order.PackagePlanId.HasValue)
+    {
+        <h5>Tilføj element</h5>
+        @if (Model.ActivePalletTypes.Count == 0)
+        {
+            <p class="text-warning">Der er ingen aktive palletype at vælge imellem.</p>
+        }
+        <form method="post" asp-page-handler="AddElement" asp-route-id="@Model.Order.Id">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label asp-for="Element.Brand" class="form-label"></label>
+                    <input asp-for="Element.Brand" class="form-control" />
+                    <span asp-validation-for="Element.Brand" class="text-danger"></span>
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="Element.BatchNumber" class="form-label"></label>
+                    <input asp-for="Element.BatchNumber" class="form-control" />
+                    <span asp-validation-for="Element.BatchNumber" class="text-danger"></span>
+                </div>
+                <div class="col-md-2">
+                    <label asp-for="Element.Length" class="form-label"></label>
+                    <input asp-for="Element.Length" class="form-control" />
+                    <span asp-validation-for="Element.Length" class="text-danger"></span>
+                </div>
+                <div class="col-md-2">
+                    <label asp-for="Element.Width" class="form-label"></label>
+                    <input asp-for="Element.Width" class="form-control" />
+                    <span asp-validation-for="Element.Width" class="text-danger"></span>
+                </div>
+                <div class="col-md-2">
+                    <label asp-for="Element.Height" class="form-label"></label>
+                    <input asp-for="Element.Height" class="form-control" />
+                    <span asp-validation-for="Element.Height" class="text-danger"></span>
+                </div>
+                <div class="col-md-2">
+                    <label asp-for="Element.Weight" class="form-label"></label>
+                    <input asp-for="Element.Weight" class="form-control" />
+                    <span asp-validation-for="Element.Weight" class="text-danger"></span>
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="Element.PalletType" class="form-label"></label>
+                    <select asp-for="Element.PalletType" class="form-select">
+                        <option value="">-- Vælg aktiv palletype --</option>
+                        @foreach (var palletType in Model.ActivePalletTypes)
+                        {
+                            <option value="@palletType">@palletType</option>
+                        }
+                    </select>
+                    <span asp-validation-for="Element.PalletType" class="text-danger"></span>
+                </div>
+                <div class="col-md-2 form-check mt-4">
+                    <input asp-for="Element.Rotatable" class="form-check-input" />
+                    <label asp-for="Element.Rotatable" class="form-check-label"></label>
+                </div>
+                <div class="col-md-2 form-check mt-4">
+                    <input asp-for="Element.SpecialElement" class="form-check-input" />
+                    <label asp-for="Element.SpecialElement" class="form-check-label"></label>
+                </div>
+                <div class="col-md-2 form-check mt-4">
+                    <input asp-for="Element.IsGeometry" class="form-check-input" />
+                    <label asp-for="Element.IsGeometry" class="form-check-label"></label>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary mt-3">
+                Tilføj element til ordren
+            </button>
+        </form>
+        <hr />
+    }
+    @if (Model.Elements.Count == 0)
+    {
+        <p class="text-muted">Ingen elementer i ordren.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Element</th>
+                        <th>Brand</th>
+                        <th>Batch</th>
+                        <th>Mål (L × B × H)</th>
+                        <th>Vægt</th>
+                        <th>Palletype</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var element in Model.Elements)
+                {
+                    <tr>
+                        <td>#@element.Id</td>
+                        <td>@element.Brand</td>
+                        <td>@element.BatchNumber</td>
+                        <td>@element.Length × @element.Width × @element.Height cm</td>
+                        <td>@element.Weight kg</td>
+                        <td>@element.PalletType</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
     <a asp-page="./Edit" asp-route-id="@Model.Order.Id">Rediger</a> |
     <a asp-page="./Index">Tilbage til liste</a>
 </div>

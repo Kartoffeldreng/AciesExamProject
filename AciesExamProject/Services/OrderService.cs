@@ -14,6 +14,8 @@
         public async Task<List<Order>> GetAll() {
             return await _context.Orders
                 .AsNoTracking()
+                .Include(o => o.PostalCode)
+                .Include(o => o.Elements)
                 .OrderByDescending(o => o.CreatedDate)
                 .ThenBy(o => o.Id)
                 .ToListAsync();
@@ -22,11 +24,13 @@
         public async Task<Order?> GetById(int id) {
             return await _context.Orders
                 .Include(o => o.Elements)
+                .Include(o => o.PostalCode)
                 .FirstOrDefaultAsync(o => o.Id == id);
         }
         
         public async Task<Order> Create(Order order) {
             ValidateOrder(order);
+            order.PostalCode = await ResolvePostalCode(order.PostalCode!);
             
             _context.Add(order);
             await _context.SaveChangesAsync();
@@ -38,6 +42,7 @@
 
             var existing = await _context.Orders
                 .Include(o => o.Elements)
+                .Include(o => o.PostalCode)
                 .FirstOrDefaultAsync(o => o.Id == order.Id);
 
             if (existing is null) {
@@ -50,6 +55,8 @@
 
             existing.Completed = order.Completed;
             existing.PackagePlanId = order.PackagePlanId;
+            existing.StreetAddress = order.StreetAddress;
+            existing.PostalCode = await ResolvePostalCode(order.PostalCode!);
             
             // Fjerner elementer som ikke findes i den opdaterede ordre
             var elementsToRemove = existing.Elements
@@ -118,6 +125,16 @@
             if (string.IsNullOrWhiteSpace(order.UserId)) {
                 throw new ArgumentException("UserId skal udfyldes", nameof(order));
             }
+
+            if (string.IsNullOrWhiteSpace(order.StreetAddress) ||
+                order.StreetAddress.Length > 200 ||
+                order.PostalCode is null ||
+                string.IsNullOrWhiteSpace(order.PostalCode.ZipCode) ||
+                order.PostalCode.ZipCode.Length > 20 ||
+                string.IsNullOrWhiteSpace(order.PostalCode.CityName) ||
+                order.PostalCode.CityName.Length > 100) {
+                throw new ArgumentException("Leveringsadresse, postnummer og by skal udfyldes korrekt", nameof(order));
+            }
             
             // Tjek at målene ikke er negative
             foreach (var element in order.Elements) {
@@ -131,5 +148,22 @@
                     throw new ArgumentException("BatchNumber må ikke være negativt", nameof(order));
                 }
             }
+        }
+
+        private async Task<PostalCode> ResolvePostalCode(PostalCode postalCode) {
+            var existing = await _context.PostalCodes
+                .SingleOrDefaultAsync(candidate => candidate.ZipCode == postalCode.ZipCode);
+
+            if (existing is not null) {
+                if (!string.Equals(existing.CityName, postalCode.CityName, StringComparison.OrdinalIgnoreCase)) {
+                    throw new ArgumentException(
+                        $"Postnummeret '{postalCode.ZipCode}' er allerede knyttet til byen '{existing.CityName}'.",
+                        nameof(postalCode));
+                }
+
+                return existing;
+            }
+
+            return postalCode;
         }
     }

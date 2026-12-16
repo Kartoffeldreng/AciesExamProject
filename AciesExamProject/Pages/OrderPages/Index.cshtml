@@ -10,6 +10,17 @@
 <p>
     <a asp-page="Create">Opret ny ordre</a>
 </p>
+<form method="post" asp-page-handler="Import" enctype="multipart/form-data" class="mb-3">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <label for="csvFile" class="form-label">Importer ordre fra CSV</label>
+    <input id="csvFile" asp-for="CsvFile" type="file" accept=".csv,text/csv" class="form-control" />
+    <span asp-validation-for="CsvFile" class="text-danger"></span>
+    <small class="form-text text-muted">
+        Header: StreetAddress;PostalCode;CityName;Height;Width;Length;Weight;Rotatable;SpecialElement;PalletType;BatchNumber;IsGeometry;Brand.
+        Alle varelinjer i filen skal have samme leveringsadresse.
+    </small>
+    <button type="submit" class="btn btn-primary mt-2">Importer</button>
+</form>
 <table class="table">
     <thead>
         <tr>
