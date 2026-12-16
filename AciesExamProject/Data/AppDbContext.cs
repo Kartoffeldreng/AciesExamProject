@@ -14,6 +14,7 @@ public class AppDbContext : IdentityDbContext
     public DbSet<Pallet> Pallets => Set<Pallet>();
     public DbSet<Settings> Settings => Set<Settings>();
     public DbSet<PackagePlan> PackagePlans => Set<PackagePlan>();
+    public DbSet<PostalCode> PostalCodes => Set<PostalCode>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -34,6 +35,31 @@ public class AppDbContext : IdentityDbContext
             .HasForeignKey(o => o.PackagePlanId)
             .IsRequired(false)
             .OnDelete(DeleteBehavior.SetNull);
+
+        builder.Entity<PostalCode>()
+            .Property(p => p.ZipCode)
+            .HasMaxLength(20)
+            .IsRequired();
+
+        builder.Entity<PostalCode>()
+            .Property(p => p.CityName)
+            .HasMaxLength(100)
+            .IsRequired();
+
+        builder.Entity<PostalCode>()
+            .HasIndex(p => p.ZipCode)
+            .IsUnique();
+
+        builder.Entity<Order>()
+            .Property(o => o.StreetAddress)
+            .HasMaxLength(200);
+
+        builder.Entity<Order>()
+            .HasOne(o => o.PostalCode)
+            .WithMany(p => p.Orders)
+            .HasForeignKey(o => o.PostalCodeId)
+            .IsRequired(false)
+            .OnDelete(DeleteBehavior.Restrict);
         
         // PackagePlan 1:1 Settings
         builder.Entity<PackagePlan>()

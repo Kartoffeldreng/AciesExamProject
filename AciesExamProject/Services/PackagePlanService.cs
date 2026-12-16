@@ -53,6 +53,11 @@ public class PackagePlanService : IPackagePlanService {
             if (order is null) {
                 throw new KeyNotFoundException($"Ordren med Id {orderId} blev ikke fundet.");
             }
+
+            if (order.PackagePlanId.HasValue || order.Elements.Any(element => element.PalletId.HasValue)) {
+                throw new InvalidOperationException(
+                    $"Ordren med Id {orderId} er allerede knyttet til en pakkeplan.");
+            }
             
             orders.Add(order);
         }
@@ -67,8 +72,9 @@ public class PackagePlanService : IPackagePlanService {
             throw new InvalidOperationException("Der blev ikke fundet nogen indstillinger.");
         }
     
-        var plan = _optimizationAlgorithm.CalculatePackagePlan(orders, activePallets, settings);
+        await using var transaction = await _context.Database.BeginTransactionAsync();
 
+        var plan = _optimizationAlgorithm.CalculatePackagePlan(orders, activePallets, settings);
         _context.Add(plan);
         await _context.SaveChangesAsync();
 
@@ -77,6 +83,7 @@ public class PackagePlanService : IPackagePlanService {
         }
 
         await _context.SaveChangesAsync();
+        await transaction.CommitAsync();
 
         return MapToResultDto(plan, orders.Select(o => o.Id).ToList());
     }

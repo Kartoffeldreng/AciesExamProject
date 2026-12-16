@@ -97,6 +97,13 @@ namespace AciesExamProject.Migrations
                     b.Property<int?>("PackagePlanId")
                         .HasColumnType("int");
 
+                    b.Property<int?>("PostalCodeId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("StreetAddress")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
                     b.Property<string>("UserId")
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");
@@ -104,6 +111,8 @@ namespace AciesExamProject.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("PackagePlanId");
+
+                    b.HasIndex("PostalCodeId");
 
                     b.HasIndex("UserId");
 
@@ -179,6 +188,32 @@ namespace AciesExamProject.Migrations
                     b.HasIndex("PackagePlanId");
 
                     b.ToTable("Pallets");
+                });
+
+            modelBuilder.Entity("AciesExamProject.Models.PostalCode", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("CityName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("ZipCode")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ZipCode")
+                        .IsUnique();
+
+                    b.ToTable("PostalCodes");
                 });
 
             modelBuilder.Entity("AciesExamProject.Models.Settings", b =>
@@ -446,6 +481,11 @@ namespace AciesExamProject.Migrations
                         .HasForeignKey("PackagePlanId")
                         .OnDelete(DeleteBehavior.SetNull);
 
+                    b.HasOne("AciesExamProject.Models.PostalCode", "PostalCode")
+                        .WithMany("Orders")
+                        .HasForeignKey("PostalCodeId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
@@ -453,6 +493,8 @@ namespace AciesExamProject.Migrations
                         .IsRequired();
 
                     b.Navigation("PackagePlan");
+
+                    b.Navigation("PostalCode");
                 });
 
             modelBuilder.Entity("AciesExamProject.Models.Pallet", b =>
@@ -544,6 +586,11 @@ namespace AciesExamProject.Migrations
             modelBuilder.Entity("AciesExamProject.Models.Pallet", b =>
                 {
                     b.Navigation("Elements");
+                });
+
+            modelBuilder.Entity("AciesExamProject.Models.PostalCode", b =>
+                {
+                    b.Navigation("Orders");
                 });
 #pragma warning restore 612, 618
         }

@@ -1,0 +1,140 @@
+@page
+@model AciesExamProject.Pages.PackagePlanPages.WizardModel
+
+@{
+    ViewData["Title"] = "Opret pakkeplan";
+}
+
+<h1>Opret pakkeplan</h1>
+
+<ol class="list-group list-group-horizontal mb-4">
+    <li class="list-group-item flex-fill @(Model.Step == 1 ? "active" : "")">1. Vælg ordrer</li>
+    <li class="list-group-item flex-fill @(Model.Step == 2 ? "active" : "")">2. Gennemgå og beregn</li>
+</ol>
+
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+@if (Model.Step == 1)
+{
+    <h2>Vælg ordrer til pakning</h2>
+    <p>Vælg en eller flere ordrer. Ordrer, der allerede er pakket, vises ikke.</p>
+
+    @if (Model.SettingsOptions.Count == 0 || Model.ActivePallets.Count == 0)
+    {
+        <div class="alert alert-warning">
+            <strong>Før du kan beregne en plan:</strong>
+            @if (Model.SettingsOptions.Count == 0)
+            {
+                <span>Opret pakkeindstillinger via <a asp-page="/SettingsPages/Index">Indstillinger</a>.</span>
+            }
+            @if (Model.ActivePallets.Count == 0)
+            {
+                <span>Aktivér mindst én palle via <a asp-page="/PalletPages/Index">Paller</a>.</span>
+            }
+        </div>
+    }
+
+    @if (Model.AvailableOrders.Count == 0)
+    {
+        <div class="alert alert-info">
+            Der er ingen ordrer klar til pakning. Opret eller importer en ordre først.
+        </div>
+    }
+    else
+    {
+        <form method="post" asp-page-handler="Continue">
+            <div class="list-group mb-3">
+                @foreach (var order in Model.AvailableOrders)
+                {
+                    <label class="list-group-item d-flex gap-3 align-items-start">
+                        <input class="form-check-input mt-1"
+                               type="checkbox"
+                               name="OrderIds"
+                               value="@order.Id"
+                               checked="@(Model.OrderIds.Contains(order.Id) ? "checked" : null)" />
+                        <span class="flex-grow-1">
+                            <strong>Ordre #@order.Id</strong>
+                            <span class="text-muted">— @order.CreatedDate.ToString("dd.MM.yyyy")</span>
+                            <span class="d-block">@order.Elements.Count @(order.Elements.Count == 1 ? "element" : "elementer")</span>
+                            @if (!string.IsNullOrWhiteSpace(order.StreetAddress))
+                            {
+                                <small class="text-muted">
+                                    @order.StreetAddress, @order.PostalCode?.ZipCode @order.PostalCode?.CityName
+                                </small>
+                            }
+                        </span>
+                    </label>
+                }
+            </div>
+            <span asp-validation-for="OrderIds" class="text-danger"></span>
+            <button type="submit"
+                    class="btn btn-primary"
+                    disabled="@(Model.SettingsOptions.Count == 0 || Model.ActivePallets.Count == 0)">
+                Videre: gennemgå pakningen
+            </button>
+            <a asp-page="/OrderPages/Index" class="btn btn-outline-secondary">Annuller</a>
+        </form>
+    }
+}
+else
+{
+    <h2>Gennemgå pakkeplanen</h2>
+    <p>Kontrollér de valgte ordrer og vælg de indstillinger, algoritmen skal bruge.</p>
+
+    <div class="card mb-3">
+        <div class="card-header">Valgte ordrer</div>
+        <ul class="list-group list-group-flush">
+            @foreach (var order in Model.SelectedOrders)
+            {
+                <li class="list-group-item d-flex justify-content-between">
+                    <span>Ordre #@order.Id</span>
+                    <span>@order.Elements.Count @(order.Elements.Count == 1 ? "element" : "elementer")</span>
+                </li>
+            }
+        </ul>
+        <div class="card-footer">
+            I alt @Model.SelectedOrders.Sum(order => order.Elements.Count) elementer
+        </div>
+    </div>
+
+    <div class="card mb-3">
+        <div class="card-header">Beregningen bruger</div>
+        <div class="card-body">
+            <form id="generate-plan-form" method="post" asp-page-handler="Generate">
+                @foreach (var order in Model.SelectedOrders)
+                {
+                    <input type="hidden" name="OrderIds" value="@order.Id" />
+                }
+                <label for="SettingsId" class="form-label">Pakkeindstillinger</label>
+                <select id="SettingsId" name="SettingsId" class="form-select">
+                    @foreach (var settings in Model.SettingsOptions)
+                    {
+                        <option value="@settings.Id" selected="@(Model.SettingsId == settings.Id ? "selected" : null)">
+                            Indstillinger #@settings.Id — @settings.MaxSpaces pladser, @settings.MaxLayers lag
+                        </option>
+                    }
+                </select>
+                <span asp-validation-for="SettingsId" class="text-danger"></span>
+            </form>
+            <p class="form-text mt-3">
+                Aktive paller: @string.Join(", ", Model.ActivePallets.Select(pallet => pallet.Type).Distinct())
+                (@Model.ActivePallets.Count paller)
+            </p>
+            <p class="form-text mb-0">
+                Algoritmen fordeler elementerne efter mål, vægt, palletype og reglerne for specialelementer.
+            </p>
+        </div>
+    </div>
+
+    <form method="post" asp-page-handler="Back" class="d-inline">
+        @foreach (var order in Model.SelectedOrders)
+        {
+            <input type="hidden" name="OrderIds" value="@order.Id" />
+        }
+        <input type="hidden" name="SettingsId" value="@Model.SettingsId" />
+        <button type="submit" class="btn btn-outline-secondary">Tilbage: vælg ordrer</button>
+    </form>
+    <button type="submit" form="generate-plan-form" class="btn btn-success">
+        Beregn og opret pakkeplan
+    </button>
+}

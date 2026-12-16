@@ -39,12 +39,20 @@ public class ElementService : IElementService {
     public async Task<Element> Create(Element element) {
         ValidateElement(element);
 
-        var orderExist = await _context.Orders.AnyAsync(o => o.Id == element.OrderId);
-        if (!orderExist)
+        var order = await _context.Orders
+            .FirstOrDefaultAsync(o => o.Id == element.OrderId);
+        if (order is null)
         {
             throw new ArgumentException($"Ordren med Id {element.OrderId} findes ikke", nameof(element));
         }
 
+        if (order.Completed || order.PackagePlanId.HasValue)
+        {
+            throw new InvalidOperationException("Der kan ikke tilføjes elementer til en afsluttet ordre eller en ordre med pakkeplan.");
+        }
+
+        element.PalletId = null;
+        element.SlotNumber = null;
         _context.Elements.Add(element);
         await _context.SaveChangesAsync();
         return element;
